@@ -185,7 +185,9 @@ async function run(){
   });
   await test('17-native-pdf-service','real PDF service, synthetic document, no physical printer',async()=>{
     const result=await app.evaluate(async({app,BrowserWindow})=>{
-      const path=require('node:path'),{createPrintService}=require(path.join(app.getAppPath(),'print-service.cjs'));
+      const path=process.getBuiltinModule('node:path');
+      const require=process.getBuiltinModule('node:module').createRequire(path.join(app.getAppPath(),'main.cjs'));
+      const {createPrintService}=require(path.join(app.getAppPath(),'print-service.cjs'));
       const service=createPrintService({BrowserWindow,program:path.dirname(app.getPath('exe')),dataDir:process.env.DAYWALKER_TEST_DATA,parent:()=>BrowserWindow.getAllWindows().find(w=>w.isVisible()),physicalPrint:false});
       return service({jobs:[{name:'DAYWALKER-QA-Arabic-PDF',records:[{date:'2026-10-01',company:'dorar',kind:'invoice'}],html:'<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>QA</title><style>@page{size:A4}body{font:16px Arial}table{width:100%;border-collapse:collapse}td,th{border:1px solid #444;padding:8px}</style></head><body><h1>اختبار الطباعة — درر</h1><p>مستند اصطناعي لفحص محرك PDF</p><table><tr><th>الصنف</th><th>المبلغ</th></tr>'+Array.from({length:45},(_,i)=>'<tr><td>صنف اختبار '+(i+1)+'</td><td>115.00</td></tr>').join('')+'</table></body></html>'}]});
     });assert.equal(result.reason,'QA_PDF_ONLY');for(const f of result.files){const b=fs.readFileSync(f);assert.equal(b.subarray(0,5).toString(),'%PDF-');fs.copyFileSync(f,path.join(out,path.basename(f)));}return result;
@@ -199,6 +201,8 @@ async function run(){
     const counts=await page.evaluate(async()=>({binkhamash:(await DAYWALKER.data.invoices('binkhamash').all()).length}));assert.deepEqual(counts,savedCounts);
     retained(savedSnapshot,await snapshot());return counts;
   });
+  await app.context().tracing.start({screenshots:true,snapshots:true,sources:true});
+  await require('./modules.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{
   await shot('final');if(page&&!page.isClosed()){await inventory('final').catch(e=>{report.inventoryError=String(e)});await page.evaluate(()=>({status:document.getElementById('dwpBatchStatus')?.textContent,progress:window.DAYWALKER_SMART_V279?.getProgress(),validation:window.DAYWALKER_SMART_V279?.validate()})).then(d=>write('last-app-state.json',d)).catch(()=>{});}
