@@ -1,4 +1,5 @@
 'use strict';
+const {waitCondition}=require('./wait-condition.cjs');
 const assert=require('node:assert/strict');
 module.exports=async function(ctx){
  const {page,test,click,write,report}=ctx;
@@ -13,9 +14,9 @@ module.exports=async function(ctx){
   await test('81-'+route+'-edit-issued-invoice-and-linked-voucher','UI edit/save; invoice loaded via production API',async()=>{
    const before=await page.evaluate(async c=>(await DAYWALKER.data.invoices(c).all())[0],c);assert.ok(before);await click('[data-sb="'+route+'"]');const f=page.frames().find(x=>x.name()===name);await f.evaluate(no=>loadInvoice(no),String(before.invoiceNo));await action(f,'#'+unlock);
    const q=f.locator('input[data-prop="q"]:visible').first(),old=Number(await q.inputValue());await q.fill(String(old+1));await q.press('Tab');report.actions.push({type:'fill',frame:name,selector:'input[data-prop="q"]:visible:first',value:String(old+1)});await action(f,'#saveInvoice');
-   await page.waitForFunction(async({c,no,q})=>(await DAYWALKER.data.invoices(c).all()).find(x=>String(x.invoiceNo)===no)?.rows[0].q===q,{c,no:String(before.invoiceNo),q:old+1},{timeout:15000});
+   await waitCondition(page,async({c,no,q})=>(await DAYWALKER.data.invoices(c).all()).find(x=>String(x.invoiceNo)===no)?.rows[0].q===q,{c,no:String(before.invoiceNo),q:old+1},{timeout:15000});
    const after=await page.evaluate(async({c,no})=>(await DAYWALKER.data.invoices(c).all()).find(x=>String(x.invoiceNo)===no),{c,no:String(before.invoiceNo)});assert.equal(after.invoiceNo,before.invoiceNo);assert.equal(after.date,before.date);const net=after.rows.reduce((s,r)=>s+Number(r.q)*Number(r.p),0);assert.ok(Math.abs(net-after.subtotal)<.051);assert.ok(Math.abs(after.total-(net*1.15))<.051);
-   await page.waitForFunction(async({c,no,total})=>{const b=await DAYWALKER_PRO.collectBackup();return b.vouchers[c].some(v=>String(v._daywalkerLink?.invoiceNo)===no&&Math.abs(Number(v.amountNum)-total)<.01);},{c,no:String(before.invoiceNo),total:after.total});return {invoiceNo:after.invoiceNo,beforeTotal:before.total,afterTotal:after.total,linkedVoucherUpdated:true};
+   await waitCondition(page,async({c,no,total})=>{const b=await DAYWALKER_PRO.collectBackup();return b.vouchers[c].some(v=>String(v._daywalkerLink?.invoiceNo)===no&&Math.abs(Number(v.amountNum)-total)<.01);},{c,no:String(before.invoiceNo),total:after.total});return {invoiceNo:after.invoiceNo,beforeTotal:before.total,afterTotal:after.total,linkedVoucherUpdated:true};
   });
   await test('82-'+route+'-new-invoice-add-lines','UI new invoice and editor controls',async()=>{
    await click('[data-sb="'+route+'"]');const f=page.frames().find(x=>x.name()===name);await action(f,'#newInvoice');const n=await f.locator('input[data-prop="d"]:visible').count();await action(f,'#addInvoiceLine');assert.equal(await f.locator('input[data-prop="d"]:visible').count(),n+1);await action(f,'#addFiveLines');assert.equal(await f.locator('input[data-prop="d"]:visible').count(),n+6);await action(f,'#compactRowsToggle');await action(f,'#compactRowsToggle');await action(f,'#itemsFocusToggle');await action(f,'#itemsFocusToggle');await action(f,'#newInvoice');return {initialRows:n,addedRows:6};
@@ -25,7 +26,7 @@ module.exports=async function(ctx){
   await test('83-'+c+'-manual-voucher-create','UI and real saved voucher',async()=>{
    await click('[data-sb="vo"]');const f=page.frames().find(x=>x.name()==='voFrame');await action(f,'#btn-'+c);await f.getByRole('button',{name:'سند جديد',exact:true}).click();report.actions.push({type:'click',frame:'voFrame',selector:'button:has-text("سند جديد")'});
    const no=String(900000+i);await input(f,'#masterVoucherNo',no);await input(f,'#masterDate','11/10/2026');await input(f,'#masterAmount','125.50');await input(f,'#masterReceivedFrom','QA MANUAL RECEIPT');await input(f,'#masterBeing','اختبار سند مستقل');await action(f,'#saveVoucherBtn');
-   await page.waitForFunction(async({c,no})=>(await DAYWALKER_PRO.collectBackup()).vouchers[c].some(v=>String(v.voucherNo)===no),{c,no},{timeout:15000});const v=await page.evaluate(async({c,no})=>(await DAYWALKER_PRO.collectBackup()).vouchers[c].find(v=>String(v.voucherNo)===no),{c,no});assert.equal(Number(v.amountNum),125.5);assert.equal(v.receivedFrom,'QA MANUAL RECEIPT');assert.ok(v.amountWords.includes('خمسون هللة'));return {company:c,no,amount:v.amountNum,words:v.amountWords};
+   await waitCondition(page,async({c,no})=>(await DAYWALKER_PRO.collectBackup()).vouchers[c].some(v=>String(v.voucherNo)===no),{c,no},{timeout:15000});const v=await page.evaluate(async({c,no})=>(await DAYWALKER_PRO.collectBackup()).vouchers[c].find(v=>String(v.voucherNo)===no),{c,no});assert.equal(Number(v.amountNum),125.5);assert.equal(v.receivedFrom,'QA MANUAL RECEIPT');assert.ok(v.amountWords.includes('خمسون هللة'));return {company:c,no,amount:v.amountNum,words:v.amountWords};
   });
  }
  await test('84-designer-add-undo-redo-delete','UI with real preview DOM assertions',async()=>{

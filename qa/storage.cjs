@@ -1,4 +1,5 @@
 'use strict';
+const {waitCondition}=require('./wait-condition.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function(ctx){
  const {page,app,test,click,fill,select,write,out,report}=ctx;
@@ -37,11 +38,11 @@ module.exports=async function(ctx){
    await route('archive');await click('#dwpArcInvoices');await click('#dwpArcClearFilters');await select('#dwpArcCompany','binkhamash');await click('#dwpArcRefresh');
    await page.waitForFunction(()=>document.querySelectorAll('#dwpArcList [data-arc-key]').length>0);const before=await backup();
    const row=page.locator('#dwpArcList input[data-arc-key]').first();await row.check();const no=await row.getAttribute('data-arc-key');report.actions.push({type:'check',selector:'#dwpArcList input[data-arc-key]',invoice:no});
-   await click('#dwpArcDelete');await page.waitForFunction(async n=>(await DAYWALKER.data.invoices('binkhamash').all()).length===n-1,before.companies.binkhamash.invoices.length);
-   await page.waitForFunction(async n=>(await DAYWALKER_PRO.collectBackup()).vouchers.binkhamash.length===n-1,before.vouchers.binkhamash.length,{timeout:15000});
+   await click('#dwpArcDelete');await waitCondition(page,async n=>(await DAYWALKER.data.invoices('binkhamash').all()).length===n-1,before.companies.binkhamash.invoices.length);
+   await waitCondition(page,async n=>(await DAYWALKER_PRO.collectBackup()).vouchers.binkhamash.length===n-1,before.vouchers.binkhamash.length,{timeout:15000});
    const deleted=await backup();assert.equal(deleted.vouchers.binkhamash.length,before.vouchers.binkhamash.length-1,'Linked voucher deleted');
-   await route('recycle');await click('[data-rb][data-act="restore"]');await page.waitForFunction(async n=>(await DAYWALKER.data.invoices('binkhamash').all()).length===n,before.companies.binkhamash.invoices.length);
-   await page.waitForFunction(async n=>(await DAYWALKER_PRO.collectBackup()).vouchers.binkhamash.length===n,before.vouchers.binkhamash.length,{timeout:15000});
+   await route('recycle');await click('[data-rb][data-act="restore"]');await waitCondition(page,async n=>(await DAYWALKER.data.invoices('binkhamash').all()).length===n,before.companies.binkhamash.invoices.length);
+   await waitCondition(page,async n=>(await DAYWALKER_PRO.collectBackup()).vouchers.binkhamash.length===n,before.vouchers.binkhamash.length,{timeout:15000});
    const after=await backup();assert.deepEqual(after.companies.binkhamash.invoices.sort((a,b)=>String(a.invoiceNo).localeCompare(String(b.invoiceNo))),before.companies.binkhamash.invoices.sort((a,b)=>String(a.invoiceNo).localeCompare(String(b.invoiceNo))));assert.equal(after.vouchers.binkhamash.length,before.vouchers.binkhamash.length);await click('#dwRbClose');return {invoice:no,restored:true};
  });
  await test('45-full-clear-and-restore-round-trip','UI destructive operations limited to synthetic QA directory',async()=>{
@@ -49,10 +50,10 @@ module.exports=async function(ctx){
    const beforeWrongPhrase=business(await backup());await click('#dwpClearAll');await fill('#dwInputValue','NOT DELETE');await click('#dwInputDialog button[value="ok"]');assert.deepEqual(business(await backup()),beforeWrongPhrase,'Wrong confirmation phrase does not clear data');
    await click('#dwpClearAll');await fill('#dwInputValue','DELETE');await click('#dwInputDialog button[value="ok"]');
    await page.waitForFunction(()=>!document.getElementById('dwpClearAll').disabled,null,{timeout:30000});
-   await page.waitForFunction(async()=>{const b=await DAYWALKER_PRO.collectBackup();for(const c of ['binkhamash','dorar','hail'])if(b.companies[c].invoices.length||b.vouchers[c].length)return false;return true;},null,{timeout:30000});
+   await waitCondition(page,async()=>{const b=await DAYWALKER_PRO.collectBackup();for(const c of ['binkhamash','dorar','hail'])if(b.companies[c].invoices.length||b.vouchers[c].length)return false;return true;},null,{timeout:30000});
    const cleared=await backup();for(const c of Object.keys(cleared.companies)){assert.equal(cleared.companies[c].invoices.length,0);assert.equal(cleared.vouchers[c].length,0);}
    await fileInput('#dwpRestoreBtn','#dwpRestoreFile',backupPath);
-   await page.waitForFunction(async counts=>{const b=await DAYWALKER_PRO.collectBackup();for(const c of Object.keys(counts))if(b.companies[c].invoices.length!==counts[c].invoices||b.vouchers[c].length!==counts[c].vouchers)return false;return true;},Object.fromEntries(Object.entries(original.companies).map(([c,v])=>[c,{invoices:v.invoices.length,vouchers:original.vouchers[c].length}])),{timeout:45000});
+   await waitCondition(page,async counts=>{const b=await DAYWALKER_PRO.collectBackup();for(const c of Object.keys(counts))if(b.companies[c].invoices.length!==counts[c].invoices||b.vouchers[c].length!==counts[c].vouchers)return false;return true;},Object.fromEntries(Object.entries(original.companies).map(([c,v])=>[c,{invoices:v.invoices.length,vouchers:original.vouchers[c].length}])),{timeout:45000});
    const restored=await backup();assert.deepEqual(business(restored),business(original));return {roundTripIdentical:true};
  },{fatal:true});
  for(const [button,schema]of [['#dwProductsExport','DAYWALKER-PRODUCTS'],['#dwCustomersExport','DAYWALKER-CUSTOMERS'],['#dwArchiveExport','DAYWALKER-INVOICE-ARCHIVE'],['#dwSmartExport2','DAYWALKER-SMART-SETTINGS']]){

@@ -1,4 +1,5 @@
 'use strict';
+const {waitCondition}=require('./wait-condition.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function(ctx){
  const {page,app,test,click,fill,select,fields,waitReady,generated,snapshot,inventory,shot,write,out,report}=ctx;
@@ -47,7 +48,7 @@ module.exports=async function(ctx){
    await route('batch');await waitReady();await click('[data-dwp-company="dorar"]');await waitReady();
    await fill('#dwpCount',1);await fill('#dwpTarget',100000);await fields({dwpStart:'2026-10-01',dwpEnd:'2026-10-10',dwpMinItems:30,dwpMaxItems:35,dwpSeed:'windows-durar-many-lines'});
    const data=await generated(1);write('durar-many-lines.json',data);assert.ok(data.result.invoices[0].rows.length>=30);assert.equal(data.validation.ready,true,JSON.stringify(data.validation));
-   await click('#dwpSaveBatch');await page.waitForFunction(async()=>(await DAYWALKER.data.invoices('dorar').all()).length===1,null,{timeout:30000});return {rows:data.result.invoices[0].rows.length,invoiceNo:data.result.invoices[0].invoiceNo};
+   await click('#dwpSaveBatch');await waitCondition(page,async()=>(await DAYWALKER.data.invoices('dorar').all()).length===1,null,{timeout:30000});return {rows:data.result.invoices[0].rows.length,invoiceNo:data.result.invoices[0].invoiceNo};
  });
  await test('26-durar-many-lines-stamp-and-pdf','real template geometry and UI PDF output',async()=>{
    await route('du');const fr=page.frame({name:'duFrame'});
@@ -59,7 +60,7 @@ module.exports=async function(ctx){
  });
  await test('27-hail-generation-save','UI',async()=>{
    await route('batch');await waitReady();await click('[data-dwp-company="hail"]');await waitReady();await fill('#dwpCount',3);await fill('#dwpTarget',10000);await fields({dwpMinItems:2,dwpMaxItems:4,dwpSeed:'windows-hail-save'});
-   const data=await generated(3);assert.equal(data.validation.ready,true,JSON.stringify(data.validation));await click('#dwpSaveBatch');await page.waitForFunction(async()=>(await DAYWALKER.data.invoices('hail').all()).length===3,null,{timeout:30000});return {saved:3};
+   const data=await generated(3);assert.equal(data.validation.ready,true,JSON.stringify(data.validation));await click('#dwpSaveBatch');await waitCondition(page,async()=>(await DAYWALKER.data.invoices('hail').all()).length===3,null,{timeout:30000});return {saved:3};
  });
  await test('28-print-archive-all-companies','UI command with real company templates and PDF partitioning',async()=>{
    await route('print-center');await page.locator('#dwPrintCenter.open').waitFor({state:'visible'});await click('#dwPcSelect');
@@ -78,7 +79,7 @@ module.exports=async function(ctx){
  await closeVisible();
  await test('29-customer-create-edit-search','UI with real multi-company persistence',async()=>{
    await route('customers');await click('#dwdbAddCustomer');await fill('#dwceName','WINDOWS UI CUSTOMER');await fill('#dwceVat','310000000000023');await fill('#dwceAddress','عنوان اختبار آلي');await click('#dwceSave');
-   await page.waitForFunction(async()=>(await DAYWALKER.data.customers('binkhamash').all()).some(x=>x.name==='WINDOWS UI CUSTOMER'));
+   await waitCondition(page,async()=>(await DAYWALKER.data.customers('binkhamash').all()).some(x=>x.name==='WINDOWS UI CUSTOMER'));
    await fill('#dwdbSearch','WINDOWS UI CUSTOMER');await page.waitForTimeout(250);assert.ok((await page.locator('#dwdbBody').innerText()).includes('WINDOWS UI CUSTOMER'));
    await click('#dwdbBody .dwdb-edit');await fill('#dwceName','WINDOWS UI CUSTOMER EDITED');await click('#dwceSave');
    const rows=await page.evaluate(async()=>{let r={};for(const c of ['binkhamash','dorar','hail'])r[c]=(await DAYWALKER.data.customers(c).all()).filter(x=>x.vat==='310000000000023').map(x=>x.name);return r;});

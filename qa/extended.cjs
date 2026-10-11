@@ -1,4 +1,5 @@
 'use strict';
+const {waitCondition}=require('./wait-condition.cjs');
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 module.exports=async function({page,app,test,click,fill,write,out,report}){
  const companies=['binkhamash','dorar','hail'];
@@ -6,17 +7,17 @@ module.exports=async function({page,app,test,click,fill,write,out,report}){
  async function input(f,s,v){await f.locator(s).fill(String(v));await f.locator(s).press('Tab');report.actions.push({type:'fill',frame:f.name(),selector:s,value:String(v)});}
  async function action(f,s){await f.locator(s).click();report.actions.push({type:'click',frame:f.name(),selector:s});}
  async function saved(c,no){return page.evaluate(async({c,no})=>(await DAYWALKER.data.invoices(c).all()).find(r=>String(r.invoiceNo)===String(no)),{c,no});}
- async function linked(c,inv){await page.waitForFunction(async({c,no,total})=>(await DAYWALKER_PRO.collectBackup()).vouchers[c].some(v=>String(v._daywalkerLink?.invoiceNo)===String(no)&&Math.abs(Number(v.amountNum)-total)<.01),{c,no:inv.invoiceNo,total:inv.total});}
+ async function linked(c,inv){await waitCondition(page,async({c,no,total})=>(await DAYWALKER_PRO.collectBackup()).vouchers[c].some(v=>String(v._daywalkerLink?.invoiceNo)===String(no)&&Math.abs(Number(v.amountNum)-total)<.01),{c,no:inv.invoiceNo,total:inv.total});}
  async function load(c,route,name){await click('[data-sb="'+route+'"]');const f=page.frames().find(x=>x.name()===name);const inv=await page.evaluate(async c=>(await DAYWALKER.data.invoices(c).all())[0],c);assert.ok(inv);await f.evaluate(no=>loadInvoice(String(no)),inv.invoiceNo);return {f,inv};}
  await test('90-hail-edit-issued-invoice-linked-voucher','UI quantity/save and persisted invoice/voucher',async()=>{
   const {f,inv}=await load('hail','hail','inv');const selector='#itemsEditor .hh-v260-line [data-field="q"] input >> nth=0',old=Number(await f.locator(selector).inputValue());await input(f,selector,old+1);await action(f,'#hhV260Save');
-  await page.waitForFunction(async({no,q})=>(await DAYWALKER.data.invoices('hail').all()).find(x=>String(x.invoiceNo)===String(no))?.rows[0].q===q,{no:inv.invoiceNo,q:old+1});
+  await waitCondition(page,async({no,q})=>(await DAYWALKER.data.invoices('hail').all()).find(x=>String(x.invoiceNo)===String(no))?.rows[0].q===q,{no:inv.invoiceNo,q:old+1});
   const x=await saved('hail',inv.invoiceNo),net=money(x.rows.reduce((a,r)=>a+Number(r.q)*Number(r.p),0));assert.equal(x.subtotal,net);assert.equal(x.total,money(net+money(net*.15)));assert.equal(x.invoiceNo,inv.invoiceNo);assert.equal(x.date,inv.date);await linked('hail',x);return {invoiceNo:x.invoiceNo,before:inv.total,after:x.total,linked:true};
  });
  for(const [c,route,name,discount,save,unlock]of [['binkhamash','kh','khFrame','#qDiscount','#saveInvoice','#ph4Unlock'],['dorar','du','duFrame','#qDiscount','#saveInvoice','#du5Unlock'],['hail','hail','inv','#fDiscount','#hhV260Save',null]]){
   await test('91-'+c+'-fractional-discount-save','UI fractional discount and independently calculated totals',async()=>{
    const {f,inv}=await load(c,route,name);if(unlock)await action(f,unlock);await input(f,discount,'12.35');await action(f,save);
-   await page.waitForFunction(async({c,no})=>{const x=(await DAYWALKER.data.invoices(c).all()).find(x=>String(x.invoiceNo)===String(no));return Number(x?.discount??x?.disc)===12.35;},{c,no:inv.invoiceNo});
+   await waitCondition(page,async({c,no})=>{const x=(await DAYWALKER.data.invoices(c).all()).find(x=>String(x.invoiceNo)===String(no));return Number(x?.discount??x?.disc)===12.35;},{c,no:inv.invoiceNo});
    const x=await saved(c,inv.invoiceNo),subtotal=money(x.rows.reduce((a,r)=>a+Number(r.q)*Number(r.p),0)),taxable=money(subtotal-12.35),vat=money(taxable*.15);assert.equal(x.subtotal,subtotal);assert.equal(x.vat,vat);assert.equal(x.total,money(taxable+vat));await linked(c,x);return {invoiceNo:x.invoiceNo,subtotal,discount:12.35,taxable,vat,total:x.total};
   });
   await test('92-'+c+'-invalid-discounts-rejected','UI negative and excessive discounts preserve saved invoice',async()=>{

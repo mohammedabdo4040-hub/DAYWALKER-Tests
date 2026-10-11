@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),crypto=require('crypto'),c=require('./candidate.json');
+let s=fs.readFileSync('runtime-app/DAYWALKER Desktop/resources/app/index.html','utf8');
+for(const x of c.replacements)s=s.replace(x.old,x.new);
+for(const n of ['money-words','clear','portable','hail-time','print'])s=require('./patch-'+n+'.cjs')(s);
+s=s.replaceAll('5.21.5','5.21.7').replaceAll('5.21.6','5.21.7').replace('</head>','<style id="dw-qa-layout-5216">'+c.css+'</style>\n</head>');
+if(s!==fs.readFileSync('candidate-5.21.7/index.html','utf8'))throw Error('reproduction mismatch');
+let n=0;function walk(s){for(const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(/type=["']text\/plain/.test(m[1])){const d=Buffer.from(m[2].replace(/\s/g,''),'base64').toString('utf8');if(d.includes('<html'))walk(d);}else if(m[2].trim()&&!/application\/json/.test(m[1])){new vm.Script(m[2]);n++;}}}walk(s);
+for(const f of Object.keys(c.extraFiles))if(!f.endsWith('.html'))new vm.Script(fs.readFileSync('candidate-5.21.7/'+f,'utf8'));
+for(const [id,h]of Object.entries(c.generatorScriptsUnchanged))if(crypto.createHash('sha256').update(s.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)</script>'))[1]).digest('hex')!==h)throw Error('generator changed');
+console.log({reproducible:true,scripts:n,generatorWorkerUnchanged:true});
+const {validateOptions,printerOptions}=require('./print-update/print-options.cjs'),assert=require('assert/strict');
+for(const range of ['3-1','0','a','1,,2','1-10001'])assert.throws(()=>validateOptions({range}));
+assert.deepEqual(printerOptions(validateOptions({range:'1-3, 5',destination:'printer',copies:2,duplex:'longEdge'})).pageRanges,[{from:0,to:2},{from:4,to:4}]);
+assert.deepEqual(validateOptions({paper:'A4',orientation:'landscape'}).paperMM,[297,210]);
+console.log('Print option boundary checks passed.');

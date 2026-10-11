@@ -1,4 +1,5 @@
 'use strict';
+const {waitCondition}=require('./wait-condition.cjs');
 const { _electron } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -104,7 +105,7 @@ async function run(){
       await click('[data-range-company="'+c+'"]');
       await page.waitForFunction(c=>document.querySelector('[data-range-company="'+c+'"]').classList.contains('active')&&!document.getElementById('dwQuarterExpected').disabled,c);
       await fill('#dwQuarterExpected',2000);await fill('#dwQuarterStart',start);await click('#dwRangeSave');
-      await page.waitForFunction(async c=>(await DAYWALKER_QUARTERS.read(c)).plans.some(p=>p.id==='2026-Q3'),c,{timeout:20000});
+      await waitCondition(page,async c=>(await DAYWALKER_QUARTERS.read(c)).plans.some(p=>p.id==='2026-Q3'),c,{timeout:20000});
       const plans=await page.evaluate(c=>DAYWALKER_QUARTERS.read(c,'2026-10-01'),c);
       const base=plans.plans.find(p=>p.id==='2026-Q3'),next=plans.plans.find(p=>p.id==='2026-Q4');
       assert.equal(base.ranges[0].start,start);assert.equal(base.ranges[0].end,start+3999);assert.equal(next.ranges[0].start,start+4000);assert.equal(next.sourceQuarter,'2026-Q3');assert.equal(next.automatic,true);
@@ -179,7 +180,7 @@ async function run(){
   });
   await test('15-save-group-and-reuse-generator','UI with SQLite assertions',async()=>{
     const data=await generated();write('before-save.json',data);assert.equal(data.validation.ready,true,JSON.stringify(data.validation));
-    await click('#dwpSaveBatch');await page.waitForFunction(async()=>(await DAYWALKER.data.invoices('binkhamash').all()).length===3,null,{timeout:30000});
+    await click('#dwpSaveBatch');await waitCondition(page,async()=>(await DAYWALKER.data.invoices('binkhamash').all()).length===3,null,{timeout:30000});
     await click('#dwSmartNewGroupBtn');await page.waitForFunction(()=>!DAYWALKER_SMART_V279.getResult());await waitReady();
     await customer('SESSION CUSTOMER A');const next=await generated();checkInvoices(next.result,3);
     const existing=await page.evaluate(()=>DAYWALKER.data.invoices('binkhamash').all());

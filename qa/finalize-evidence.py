@@ -7,6 +7,8 @@ from weasyprint import HTML
 root=Path(sys.argv[1]);dest=Path(sys.argv[2]);run=sys.argv[3];dest.mkdir(exist_ok=True,parents=True)
 r=json.loads((root/'results.json').read_text());assert r['failed']==0 and not r.get('fatal')
 qa=Path(__file__).parent
+version=r['version']
+if (root/'print-update/printed-documents.json').exists():subprocess.run([sys.executable,str(qa/'print-pdf-audit.py'),str(root)],check=True)
 subprocess.run([sys.executable,str(qa/'pdf-audit.py'),str(root)],check=True)
 audit=json.loads((root/'pdf-audit.json').read_text())
 extra=root/'discount-pdfs'
@@ -20,14 +22,16 @@ for p in fig.glob('*.png'):p.unlink()
 thumbs=[];figure_map={};document_titles={}
 company_names={'binkhamash':'بن خماش','dorar':'درر','hail':'بيت هايل'}
 kind_names={'invoice':'فاتورة','voucher':'سند قبض','statement':'كشف فواتير'}
-for folder in [root,extra]:
+for folder in [root,extra,root/'print-update']:
  if not (folder/'printed-documents.json').exists():continue
  for index,job in enumerate(json.loads((folder/'printed-documents.json').read_text()),1):
   filename=f'{index:02d}-'+job['path'].replace('\\','/').rsplit('/',1)[-1];record=(job.get('records')or[{}])[0]
   title=kind_names.get(record.get('kind'),'مستند')+' — '+company_names.get(record.get('company'),'اختبار')
   if folder==extra:title+=' — بعد الخصم'
+  if folder==root/'print-update':title=('سندات' if record.get('kind')=='voucher' else 'فواتير')+' مجموعات الشركات — إعدادات الطباعة' 
+  if folder==root/'print-update':filename=f'{index:02d}-'+job['path'].replace('\\','/').rsplit('/',1)[-1]
   document_titles[str(folder/filename)]=title
-for n,f in enumerate(sorted(root.glob('*.pdf'))+sorted(extra.glob('*.pdf')),1):
+for n,f in enumerate(sorted(root.glob('*.pdf'))+sorted(extra.glob('*.pdf'))+sorted((root/'print-update').glob('*.pdf')),1):
  doc=fitz.open(f)
  for i,page in enumerate(doc,1):
   label=f'{n:02d}-Page-{i}';figure_map[label]={'title':document_titles.get(str(f),'اختبار محرك الطباعة')+' • صفحة '+str(i)+' من '+str(len(doc)),'file':f.relative_to(root).as_posix()};pix=page.get_pixmap(matrix=fitz.Matrix(1.3,1.3));pix.save(fig/(label+'.png'))
@@ -48,8 +52,8 @@ with zipfile.ZipFile(dest/'DAYWALKER_QA_Evidence.zip','w',zipfile.ZIP_DEFLATED,c
    z.write(p,'Windows/'+p.relative_to(root).as_posix(),compress_type=zipfile.ZIP_STORED if p.suffix=='.zip' else zipfile.ZIP_DEFLATED)
  z.write(dest/'DAYWALKER_Control_Coverage.csv','DAYWALKER_Control_Coverage.csv')
  z.write(dest/'DAYWALKER_Windows_QA_AR.html','DAYWALKER_Windows_QA_AR.html')
- z.write(dest/'DAYWALKER_Desktop_5.21.6.sha256','DAYWALKER_Desktop_5.21.6.sha256')
- for name in ['generator-preservation.json','runtime-component-equivalence.json','customer-import-before.json','hail-time-before.json','hail-time-before.pdf']:
+ z.write(dest/('DAYWALKER_Desktop_'+version+'.sha256'),'DAYWALKER_Desktop_'+version+'.sha256')
+ for name in ['generator-preservation.json','generator-preservation-5.21.7.json','runtime-component-equivalence.json','customer-import-before.json','hail-time-before.json','hail-time-before.pdf']:
   p=Path('recovered')/name
   if p.exists():z.write(p,'Verification/'+name)
 manifest={'run':run,'passed':r['passed'],'failed':r['failed'],'reportPages':len(doc),'printedPages':len(thumbs),'files':{}}

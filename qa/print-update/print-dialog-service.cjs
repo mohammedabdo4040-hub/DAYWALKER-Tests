@@ -13,7 +13,7 @@ async function runDialog({BrowserWindow,program,dataDir,parent,request,onPdf,sav
  let settled=false,working=false,previewVersion=0,resolveResult,rejectResult;
  const result=new Promise((yes,no)=>{resolveResult=yes;rejectResult=no;});
  const finish=value=>{if(settled)return;settled=true;resolveResult(value);if(!ui.isDestroyed())ui.close();};
- async function pdf(o){await renderer.loadFile(source);await renderer.webContents.executeJavaScript(readyCode);if(o.paper!=='auto'||o.margin||o.scale!==100||!o.color)await renderer.webContents.executeJavaScript(paperLayout(o));const bytes=await renderer.webContents.printToPDF(pdfOptions(o));if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error('تعذر إنشاء PDF');return bytes;}
+ async function pdf(o){await renderer.loadFile(source);await renderer.webContents.executeJavaScript(readyCode);if(o.paper!=='auto'||o.margin||o.scale!==100||!o.color){const layout=await renderer.webContents.executeJavaScript(paperLayout(o));if(layout?.error)throw Error(layout.error);await renderer.webContents.executeJavaScript(readyCode);}const bytes=await renderer.webContents.printToPDF(pdfOptions(o));if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error('تعذر إنشاء PDF');return bytes;}
  const records=request.records||request.jobs.flatMap(j=>j.records),uniqueRecords=[...new Map(records.map(r=>[r.company+'|'+r.kind+'|'+r.no,r])).values()];
  let printers=[];
  try{printers=await renderer.webContents.getPrintersAsync();}catch(_){}

@@ -12,6 +12,7 @@ for n,job in enumerate(jobs,1):
  p=root/(f'{n:02d}-'+job['path'].replace('\\','/').rsplit('/',1)[-1]);doc=fitz.open(p)
  dims=job['options']['paperMM'];count=0;numbers=[]
  for page in doc:
+  assert page.get_text().strip(),(p.name,page.number+1,"Blank or rasterized page")
   assert abs(page.rect.width-dims[0]*72/25.4)<1,(p.name,'paper width',page.rect.width,dims)
   assert abs(page.rect.height-dims[1]*72/25.4)<1,(p.name,'paper height',page.rect.height,dims)
   if n==2:
