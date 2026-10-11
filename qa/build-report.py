@@ -57,7 +57,7 @@ for head,body in [
 ('ضيق خانة المبلغ بالحروف في سند هايل','كان النص الكامل موجودًا في المستند المصدر لكنه مقصوص في PDF. وُسعت الخانة وأتيح التفاف النص؛ التحقق النهائي يعتمد على النص المستخرج والصورة المطبوعة.'),
 ('بطء استيراد العملاء بكميات كبيرة','تجاوز استيراد 2000 عميل لكل شركة دقيقةً بسبب الكتابة سجلًا بسجل. جُمعت التغييرات في دفعات داخل معاملة الاستيراد نفسها مع الحفاظ على كشف التكرار والهويات وعضويات الشركات؛ يثبت الاختبار 94 زمن الإعادة والاختبار 99 دمج العميل الجديد.'),
 ('تعارض المسح الكامل مع حماية الأرباع','تعذر مسح التشغيل عند وجود فواتير محفوظة، ثم استعاد البرنامج الحالة السابقة. عُدل المسار ليستخدم معاملة الاستعادة المعتمدة ونسخة الأمان، دون تعطيل حراس كتابة البيانات.')]:parts.append(f'<div class="finding"><h3>{head}</h3><p>{body}</p></div>')
-parts.append('<p>أخطاء أداة الفحص، مثل اختيار محدد واجهة غير صحيح أو التحقق قبل انتهاء معاملة السند، عولجت في الاختبارات وأعيد التنفيذ؛ لم تُسجل كإصلاحات في البرنامج.</p></section>')
+parts.append('<p>أخطاء أداة الفحص، مثل اختيار محدد واجهة غير صحيح، أو التحقق قبل انتهاء معاملة السند، أو تصادم أرقام ضريبية داخل بيانات اختبار اصطناعية، عولجت في الاختبارات وأعيد التنفيذ؛ لم تُسجل كإصلاحات في البرنامج.</p></section>')
 perf=[t for t in r['tests']if t['name'].startswith(('64-','65-','68-','72-','94-customers-','100-','101-','102-'))]
 parts.append('<section><h2>الأداء والتعافي</h2>')
 for t in perf:
@@ -65,6 +65,7 @@ for t in perf:
  if isinstance(evidence,dict) and 'validation' in evidence:
   evidence={**evidence,'validation':{k:v for k,v in evidence['validation'].items()if k in ['ready','issues','sum','diff']}}
  parts.append(f'<h3>{E(title(t))} — {status(t)}</h3><pre>{E(json.dumps(evidence,ensure_ascii=False,indent=2))}</pre>')
+parts.append('<p>في اختبار الأرشيف الكبير، يقيس appSearchMs الزمن داخل الواجهة من إدخال البحث إلى تحديث العرض. وتشمل searchMs وtotalMs خطوات الأتمتة أيضًا. عُطّل تسجيل شجرة الصفحة المتكرر لهذه المرحلة مع الإبقاء على الصور وسجل الإجراءات لتقليل أثر أداة القياس.</p>')
 parts.append('<p>هذه الأزمنة تخص جهاز الاختبار وبياناته. لا تثبت غياب جميع أسباب التهنيج على أجهزة أخرى أو عند قواعد بيانات مختلفة.</p></section>')
 pa=root/'pdf-audit.json'
 if pa.exists():
@@ -87,8 +88,9 @@ for i,t in enumerate(r['tests'],1):
   if len(text)>1800:text=text[:1800]+'\n… التفاصيل الكاملة في results.json.'
   parts.append('<h3>النتيجة المسجلة</h3><pre>'+E(text)+'</pre>')
  parts.append('</section>')
+figure_map=json.loads((root/'pdf-figure-map.json').read_text())if(root/'pdf-figure-map.json').exists()else{}
 for p in sorted((root/'report-figures').glob('*.png'))if(root/'report-figures').exists()else[]:
- parts.append(f'<section class="case"><h2>دليل الطباعة — {E(p.stem)}</h2><figure><img src="{picture(p)}"><figcaption>صورة مرسومة من ملف PDF الناتج عن تشغيل Windows.</figcaption></figure></section>')
+ parts.append(f'<section class="case"><h2>دليل الطباعة — {E(figure_map.get(p.stem,{}).get('title',p.stem))}</h2><figure><img src="{picture(p)}"><figcaption>صورة مرسومة من ملف PDF الناتج عن تشغيل Windows.</figcaption></figure></section>')
 parts.append('</main></html>');output=dest/'DAYWALKER_Windows_QA_AR.html';output.write_text(''.join(parts),encoding='utf-8')
 for name in ['results.json','identity.json','pdf-audit.json','printed-documents.json']:
  if(root/name).exists():(dest/name).write_bytes((root/name).read_bytes())

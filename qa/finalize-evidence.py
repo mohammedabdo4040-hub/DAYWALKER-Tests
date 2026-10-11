@@ -17,12 +17,22 @@ if extra.exists():
  (root/'pdf-audit.json').write_text(json.dumps(audit,ensure_ascii=False,indent=2))
 fig=root/'report-figures';fig.mkdir(exist_ok=True)
 for p in fig.glob('*.png'):p.unlink()
-thumbs=[]
+thumbs=[];figure_map={};document_titles={}
+company_names={'binkhamash':'بن خماش','dorar':'درر','hail':'بيت هايل'}
+kind_names={'invoice':'فاتورة','voucher':'سند قبض','statement':'كشف فواتير'}
+for folder in [root,extra]:
+ if not (folder/'printed-documents.json').exists():continue
+ for index,job in enumerate(json.loads((folder/'printed-documents.json').read_text()),1):
+  filename=f'{index:02d}-'+job['path'].replace('\\','/').rsplit('/',1)[-1];record=(job.get('records')or[{}])[0]
+  title=kind_names.get(record.get('kind'),'مستند')+' — '+company_names.get(record.get('company'),'اختبار')
+  if folder==extra:title+=' — بعد الخصم'
+  document_titles[str(folder/filename)]=title
 for n,f in enumerate(sorted(root.glob('*.pdf'))+sorted(extra.glob('*.pdf')),1):
  doc=fitz.open(f)
  for i,page in enumerate(doc,1):
-  label=f'{n:02d}-Page-{i}';pix=page.get_pixmap(matrix=fitz.Matrix(1.3,1.3));pix.save(fig/(label+'.png'))
+  label=f'{n:02d}-Page-{i}';figure_map[label]={'title':document_titles.get(str(f),'اختبار محرك الطباعة')+' • صفحة '+str(i)+' من '+str(len(doc)),'file':f.relative_to(root).as_posix()};pix=page.get_pixmap(matrix=fitz.Matrix(1.3,1.3));pix.save(fig/(label+'.png'))
   im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples);im=ImageOps.contain(im,(290,390));tile=Image.new('RGB',(310,420),'#ddd');tile.paste(im,((310-im.width)//2,10));ImageDraw.Draw(tile).text((8,403),label,fill='black');thumbs.append(tile)
+(root/'pdf-figure-map.json').write_text(json.dumps(figure_map,ensure_ascii=False,indent=2))
 for start in range(0,len(thumbs),9):
  im=Image.new('RGB',(930,1260),'white')
  for i,t in enumerate(thumbs[start:start+9]):im.paste(t,((i%3)*310,(i//3)*420))

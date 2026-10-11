@@ -13,6 +13,7 @@ target=dest/'DAYWALKER_Desktop_5.21.6.zip'
 exclude={'Release_Manifest.json','Release_Report_AR.html','READ_ME_FIRST_AR.txt','Update_Existing_DAYWALKER.cmd'}
 readme='''DAYWALKER 5.21.6 — نسخة نظيفة
 
+أغلق جميع نوافذ DAYWALKER القديمة أولًا.
 استخرج المجلد كاملًا إلى مكان جديد قابل للكتابة، ثم شغّل DAYWALKER.exe.
 لا تشغّل البرنامج من داخل ملف ZIP.
 
