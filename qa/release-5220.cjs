@@ -34,6 +34,16 @@ once('.sv4-more-body button{width:100%;text-align:start}', '.sv4-more-body butto
 once('/* UI-only override: Advanced Settings opens as a centered modal instead of a side drawer. */','/* Advanced settings: centered scrollable modal; rows retain full content height. */');
 once('    grid-template-columns:repeat(2,minmax(0,1fr))!important;\n    gap:9px!important;\n    align-content:start!important;','    grid-template-columns:repeat(2,minmax(0,1fr))!important;\n    grid-auto-rows:max-content;\n    gap:9px!important;\n    align-content:start!important;');
 once('    min-width:0!important;\n    align-self:start!important;','    min-width:0!important;\n    min-height:max-content;\n    align-self:start!important;');
+// Keep the advanced modal inside the visible workspace even when the batch
+// panel becomes taller than the viewport at narrow widths / increased zoom.
+once('  .dwp-panel[data-dwp-panel="batch"].smart-v4 .sv4-drawer-wrap{\n    position:absolute!important;\n    inset:0!important;', '  .dwp-panel[data-dwp-panel="batch"].smart-v4 .sv4-drawer-wrap{\n    position:fixed!important;\n    inset:var(--sv4-modal-top,0px) var(--sv4-modal-right,0px) var(--sv4-modal-bottom,0px) var(--sv4-modal-left,0px)!important;');
+once("function openEl(el){if(el)el.classList.add('open')}",`function fitAdvancedOverlay(){
+ var overlay=document.querySelector('.sv4-drawer-wrap.open'),workspace=$('dwWorkspace');if(!overlay||!workspace)return;
+ var r=workspace.getBoundingClientRect(),bounds={top:Math.max(0,r.top),right:Math.max(0,innerWidth-r.right),bottom:Math.max(0,innerHeight-r.bottom),left:Math.max(0,r.left)};
+ Object.keys(bounds).forEach(function(side){overlay.style.setProperty('--sv4-modal-'+side,bounds[side]+'px')});
+}
+function openEl(el){if(el){el.classList.add('open');fitAdvancedOverlay()}}`);
+once('drawerWrap.appendChild(drawer);panel.appendChild(drawerWrap);','drawerWrap.appendChild(drawer);panel.appendChild(drawerWrap);\n  new ResizeObserver(fitAdvancedOverlay).observe($(\'dwWorkspace\'));\n  new MutationObserver(fitAdvancedOverlay).observe(drawerWrap,{attributes:true,attributeFilter:[\'class\']});\n  window.addEventListener(\'resize\',fitAdvancedOverlay);');
 // Shared screen typography for company navigation, including nested Hail.
 // Keep invoice/template bytes untouched and retain hidden-tab visibility rules.
 let palettes=0;

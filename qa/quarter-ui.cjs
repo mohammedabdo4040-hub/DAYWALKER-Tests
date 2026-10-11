@@ -10,6 +10,7 @@ async function shot(n){const png=await app.evaluate(async({BrowserWindow})=>{con
  app=await _electron.launch({executablePath:path.resolve('node_modules/electron/dist/DAYWALKER.exe'),env:{...process.env,DAYWALKER_TEST_DATA:path.resolve('qa-'+name+'-data')},timeout:60000});page=await app.firstWindow();page.on('dialog',d=>d.accept());page.on('pageerror',e=>report.console.push(e.stack));
  await page.waitForFunction(()=>window.DAYWALKER_QUARTERS&&window.DAYWALKER_SMART_V279&&window.DAYWALKER_USERS?.active()?.role==='owner',null,{timeout:60000});
  if(!baseline){
+ await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('index.html')).setContentSize(1500,1000));
  for(const c of ['binkhamash','dorar','hail'])await test('live-preview-save-reload-'+c,async()=>{
   await page.evaluate(c=>DAYWALKER_QUARTERS.configure(c,'2026-07-01',20000,18500),c);await open(c);assert.equal(await page.locator('#dwQuarterMetrics .m0 strong').innerText(),'40,000');
   await page.locator('#dwQuarterExpected').fill('2000');assert.equal(await page.locator('#dwQuarterEnd').inputValue(),'22499');assert.equal(await page.locator('#dwQuarterMetrics .m0 strong').innerText(),'4,000');assert.equal(await page.locator('#dwQuarterMetrics').getAttribute('data-preview'),'true');
