@@ -24,10 +24,10 @@ const timeout = (p,ms,label) => {let t;return Promise.race([p,new Promise((_,rej
 function persist(){report.updated=new Date().toISOString();write('results.json',report);}
 async function shot(name){if(page&&!page.isClosed())await page.screenshot({path:path.join(out,slug(name)+'.png'),timeout:10000}).catch(()=>{});}
 async function test(name,scope,fn,{fatal=false}={}){
-  const start=Date.now(), item={name,scope};report.tests.push(item);console.log('START '+name);
+  const start=Date.now(), item={name,scope,actionStart:report.actions.length};report.tests.push(item);console.log('START '+name);
   try{item.evidence=await timeout(Promise.resolve().then(fn),120000,name);item.status='passed';}
   catch(e){item.status='failed';item.error=e.stack||String(e);console.error('FAIL '+name+'\n'+item.error);}
-  item.durationMs=Date.now()-start;await shot(String(++number).padStart(2,'0')+'-'+name);persist();
+  item.actionEnd=report.actions.length;item.durationMs=Date.now()-start;await shot(String(++number).padStart(2,'0')+'-'+name);persist();
   console.log(item.status.toUpperCase()+' '+name+' '+item.durationMs+'ms');
   if(fatal&&item.status==='failed')throw Error('Prerequisite failed: '+name);
   return item.status==='passed';
@@ -204,6 +204,7 @@ async function run(){
   await app.context().tracing.start({screenshots:true,snapshots:true,sources:true});
   await require('./modules.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
   await require('./storage.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
+  await require('./deep.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{
   await shot('final');if(page&&!page.isClosed()){await inventory('final').catch(e=>{report.inventoryError=String(e)});await page.evaluate(()=>({status:document.getElementById('dwpBatchStatus')?.textContent,progress:window.DAYWALKER_SMART_V279?.getProgress(),validation:window.DAYWALKER_SMART_V279?.validate()})).then(d=>write('last-app-state.json',d)).catch(()=>{});}

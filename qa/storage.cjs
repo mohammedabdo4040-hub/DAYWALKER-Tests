@@ -38,13 +38,15 @@ module.exports=async function(ctx){
    await page.waitForFunction(()=>document.querySelectorAll('#dwpArcList [data-arc-key]').length>0);const before=await backup();
    const row=page.locator('#dwpArcList input[data-arc-key]').first();await row.check();const no=await row.getAttribute('data-arc-key');report.actions.push({type:'check',selector:'#dwpArcList input[data-arc-key]',invoice:no});
    await click('#dwpArcDelete');await page.waitForFunction(async n=>(await DAYWALKER.data.invoices('binkhamash').all()).length===n-1,before.companies.binkhamash.invoices.length);
+   await page.waitForFunction(async n=>(await DAYWALKER_PRO.collectBackup()).vouchers.binkhamash.length===n-1,before.vouchers.binkhamash.length,{timeout:15000});
    const deleted=await backup();assert.equal(deleted.vouchers.binkhamash.length,before.vouchers.binkhamash.length-1,'Linked voucher deleted');
    await route('recycle');await click('[data-rb][data-act="restore"]');await page.waitForFunction(async n=>(await DAYWALKER.data.invoices('binkhamash').all()).length===n,before.companies.binkhamash.invoices.length);
+   await page.waitForFunction(async n=>(await DAYWALKER_PRO.collectBackup()).vouchers.binkhamash.length===n,before.vouchers.binkhamash.length,{timeout:15000});
    const after=await backup();assert.deepEqual(after.companies.binkhamash.invoices.sort((a,b)=>String(a.invoiceNo).localeCompare(String(b.invoiceNo))),before.companies.binkhamash.invoices.sort((a,b)=>String(a.invoiceNo).localeCompare(String(b.invoiceNo))));assert.equal(after.vouchers.binkhamash.length,before.vouchers.binkhamash.length);await click('#dwRbClose');return {invoice:no,restored:true};
  });
  await test('45-full-clear-and-restore-round-trip','UI destructive operations limited to synthetic QA directory',async()=>{
    assert.ok(backupPath&&original,'Verified backup is required');await route('backup');
-   await click('#dwpClearAll');await fill('#dwInputValue','NOT DELETE');await click('#dwInputDialog button[value="ok"]');assert.deepEqual(business(await backup()),business(original),'Wrong confirmation phrase does not clear data');
+   const beforeWrongPhrase=business(await backup());await click('#dwpClearAll');await fill('#dwInputValue','NOT DELETE');await click('#dwInputDialog button[value="ok"]');assert.deepEqual(business(await backup()),beforeWrongPhrase,'Wrong confirmation phrase does not clear data');
    await click('#dwpClearAll');await fill('#dwInputValue','DELETE');await click('#dwInputDialog button[value="ok"]');
    await page.waitForFunction(async()=>{for(const c of ['binkhamash','dorar','hail'])if((await DAYWALKER.data.invoices(c).all()).length)return false;return true;},null,{timeout:30000});
    const cleared=await backup();for(const c of Object.keys(cleared.companies)){assert.equal(cleared.companies[c].invoices.length,0);assert.equal(cleared.vouchers[c].length,0);}
