@@ -56,4 +56,13 @@ module.exports=async function(ctx){
  await test('69-large-product-catalogue-pagination-search','UI',async()=>{
   await route('products');await fill('#dwpmSearch','');await select('#dwpmPageSize','50');const before=await page.locator('#dwpmPageInfo').innerText();await click('#dwpmNext');assert.notEqual(await page.locator('#dwpmPageInfo').innerText(),before);await click('#dwpmPrev');assert.equal(await page.locator('#dwpmPageInfo').innerText(),before);await fill('#dwpmSearch','LOAD PRODUCT 0599');assert.equal(await page.locator('#dwpmBody button[data-act="edit"]').count(),1);await fill('#dwpmSearch','NO SUCH PRODUCT');assert.equal(await page.locator('#dwpmBody button[data-act="edit"]').count(),0);await fill('#dwpmSearch','');assert.deepEqual(report.errors,[]);
  });
+ for(const mode of ['maximum','balanced','quantity'])await test('70-mode-'+mode,'UI generator strategy selection and independent arithmetic',async()=>{
+  await route('batch');await waitReady();await click('#dwSmartNewGroupBtn');await click('[data-mode="'+mode+'"]');await fill('#dwpCount',3);await fill('#dwpTarget',10000);const d=await generated();checkInvoices(d.result,3);return {mode,ready:d.validation.ready};
+ });
+ await test('71-preview-edit-quantity-delete-and-renumber','UI result controls',async()=>{
+  await click('[data-bi-edit="0"]');const q=page.locator('[data-bi-qty="0"][data-ri="0"]'),n=Number(await q.inputValue());await q.fill(String(n+1));await q.press('Tab');report.actions.push({type:'fill',selector:'[data-bi-qty="0"][data-ri="0"]',value:String(n+1)});assert.equal(await page.evaluate(()=>DAYWALKER_SMART_V279.getResult().invoices[0].rows[0].q),n+1);await click('[data-bi-edit="0"]');await click('#dwpRenumber');await waitReady();await click('[data-bi-delete="2"]');await page.waitForFunction(()=>!DAYWALKER_SMART_V279.getProgress().busy&&DAYWALKER_SMART_V279.getResult().invoices.length===2);assert.equal(await page.evaluate(()=>DAYWALKER_SMART_V279.getResult().invoices.length),2);await click('#dwSmartNewGroupBtn');await fill('#dwpCount',3);await generated();
+ });
+ await test('72-cancel-generation-and-recover','UI cancellation under load',async()=>{
+  await click('#dwSmartNewGroupBtn');await fill('#dwpCount',60);await fill('#dwpTarget',600000);await click('#dwpGenerate');await click('#dwSmartCancel');await waitReady();const p=await page.evaluate(()=>DAYWALKER_SMART_V279.getProgress());assert.equal(p.busy,false);await fill('#dwpCount',3);await fill('#dwpTarget',10000);const d=await generated();checkInvoices(d.result,3);return {afterCancel:p,recovered:true};
+ });
 };

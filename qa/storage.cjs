@@ -5,7 +5,7 @@ module.exports=async function(ctx){
  const root=path.resolve('node_modules/electron/dist');
  async function route(id){await page.keyboard.press('Escape');await click('[data-sb="'+id+'"]');}
  async function backup(){return page.evaluate(()=>DAYWALKER_PRO.collectBackup());}
- function business(b){const companies=JSON.parse(JSON.stringify(b.companies)),vouchers=JSON.parse(JSON.stringify(b.vouchers));for(const c of Object.keys(companies)){for(const store of ['invoices','customers','products','settings'])companies[c][store].sort((a,b)=>String(a.invoiceNo??a.id??a.key).localeCompare(String(b.invoiceNo??b.id??b.key)));vouchers[c].sort((a,b)=>String(a._dwVoucherId??a.voucherNo).localeCompare(String(b._dwVoucherId??b.voucherNo)));}return {companies,vouchers,profiles:b.pro.profiles,productMaster:b.pro.productMaster};}
+ function business(b){const companies=JSON.parse(JSON.stringify(b.companies)),vouchers=JSON.parse(JSON.stringify(b.vouchers));for(const c of Object.keys(companies)){for(const store of ['invoices','customers','products','settings'])companies[c][store].sort((a,b)=>String(a.invoiceNo??a.id??a.key).localeCompare(String(b.invoiceNo??b.id??b.key)));for(const setting of companies[c].settings){if(String(setting.key).startsWith('dwSmartLedger')&&setting.value){delete setting.value.revision;delete setting.value.updatedAt;}}vouchers[c].sort((a,b)=>String(a._dwVoucherId??a.voucherNo).localeCompare(String(b._dwVoucherId??b.voucherNo)));}return {companies,vouchers,profiles:b.pro.profiles,productMaster:b.pro.productMaster};}
  async function fileInput(button,input,file){const promise=page.waitForEvent('filechooser',{timeout:6000});await click(button);const chooser=await promise;await chooser.setFiles(file);report.actions.push({type:'file-input',selector:input,file:path.basename(file)});}
  async function findFiles(ext,base=root){let a=[];for(const e of fs.readdirSync(base,{withFileTypes:true})){if(['locales','resources','Profile'].includes(e.name))continue;const p=path.join(base,e.name);if(e.isDirectory())a.push(...await findFiles(ext,p));else if(p.toLowerCase().endsWith(ext))a.push(p);}return a;}
  async function exported(button,extension='.json'){
@@ -66,7 +66,7 @@ module.exports=async function(ctx){
  });
  let readonly;
  await test('48-user-create-and-activate-readonly','UI',async()=>{
-   await route('dash');await click('#dwScUsersBtn');await fill('#dwUserPin','8246');await fill('#dwUserPinAgain','8246');await click('#dwScProfileSave');
+   await route('dash');await click('#dwDesktopWorkspaceUsers');await fill('#dwUserPin','8246');await fill('#dwUserPinAgain','8246');await click('#dwScProfileSave');
    await page.waitForFunction(()=>!!DAYWALKER_USERS.active().security.pinHash);
    await click('#dwScProfileNew');await fill('#dwScUserName','WINDOWS QA READ ONLY');await select('#dwScUserRole','readonly');await fill('#dwUserPin','6428');await fill('#dwUserPinAgain','6428');await click('#dwScProfileSave');
    readonly=await page.evaluate(()=>DAYWALKER_USERS.list().find(x=>x.name==='WINDOWS QA READ ONLY'));assert.ok(readonly?.id);
@@ -83,11 +83,11 @@ module.exports=async function(ctx){
  }finally{
   await test('50-return-to-owner-requires-correct-pin','UI authentication',async()=>{
    if(await page.evaluate(()=>DAYWALKER_USERS.active().role)==='owner')return {alreadyOwner:true};
-   await route('dash');await click('#dwScUsersBtn');await click('[data-profile="owner"]');await click('#dwScProfileActivate');await fill('#dwInputValue','0000');await click('#dwInputDialog button[value="ok"]');await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>DAYWALKER_USERS.active().role),'readonly');
+   await route('dash');await click('#dwDesktopWorkspaceUsers');await click('[data-profile="owner"]');await click('#dwScProfileActivate');await fill('#dwInputValue','0000');await click('#dwInputDialog button[value="ok"]');await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>DAYWALKER_USERS.active().role),'readonly');
    await click('#dwScProfileActivate');await fill('#dwInputValue','8246');await click('#dwInputDialog button[value="ok"]');await page.waitForFunction(()=>DAYWALKER_USERS.active().role==='owner');return {wrongPinDenied:true,correctPinAccepted:true};
   },{fatal:true});
  }
  await test('51-delete-test-user-keeps-invoices','UI',async()=>{
-   if(!readonly)throw Error('Missing readonly fixture');const before=business(await backup());await route('dash');await click('#dwScUsersBtn');await click('[data-profile="'+readonly.id+'"]');await click('#dwScProfileDelete');assert.equal(await page.evaluate(id=>DAYWALKER_USERS.list().some(x=>x.id===id),readonly.id),false);await click('#dwScUserClose');assert.deepEqual(business(await backup()),before);
+   if(!readonly)throw Error('Missing readonly fixture');const before=business(await backup());await route('dash');await click('#dwDesktopWorkspaceUsers');await click('[data-profile="'+readonly.id+'"]');await click('#dwScProfileDelete');assert.equal(await page.evaluate(id=>DAYWALKER_USERS.list().some(x=>x.id===id),readonly.id),false);await click('#dwScUserClose');assert.deepEqual(business(await backup()),before);
  });
 };

@@ -32,6 +32,11 @@ for index,job in enumerate(jobs,1):
     is_statement=any(r.get('kind')=='statement' for r in job.get('records',[]))
     decoded=[q for p in pages for q in p['qr']]
     checks=[]
+    vouchers=[r for r in job.get('records',[]) if r['kind']=='voucher']
+    for record in vouchers:
+        voucher=next(x for x in backup['vouchers'][record['company']] if str(x['voucherNo'])==str(record['no']))
+        if round(float(voucher['amountNum'])*100)%100:
+            assert 'هللة' in ''.join(p['text'] for p in pages),(filename,'Fractional words missing or clipped')
     if expected and not is_statement:
         assert len(decoded)==len(expected),(filename,'QR count',len(decoded),len(expected))
         remaining=decoded[:]
