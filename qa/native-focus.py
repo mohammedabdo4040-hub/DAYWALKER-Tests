@@ -76,10 +76,14 @@ def probe(label):
     got=type_count(want);shot(label+'-count')
     check(label+'-count-native-entry',got==want,{'before':old,'expected':want,'actual':got,'state':state()})
     if got==want:type_count(old)
+    current=state()['controls']['#dwpCustomerSelect'];options=current.get('options',[])
+    desired=options[-1]['value'] if current['value']!=options[-1]['value'] else options[1]['value']
     click('#dwpCustomerSelect');time.sleep(.6);shot(label+'-customer-popup')
-    key('end');key('enter');time.sleep(1.2)
+    if desired==options[-1]['value']:key('end')
+    else:key('home');key('down')
+    key('enter');time.sleep(1.2)
     s=state();opts=s['controls']['#dwpCustomerSelect'].get('options',[]);v=s['controls']['#dwpCustomerSelect']['value']
-    check(label+'-customer-native-choice',bool(opts) and v==opts[-1]['value'],{'selected':v,'expected':opts[-1]['value'] if opts else None,'state':s})
+    check(label+'-customer-native-choice',v==desired,{'selected':v,'expected':desired,'state':s})
     return got==want
 def dismiss_confirm(label,accept=True):
     deadline=time.monotonic()+12; dialog=None
@@ -93,6 +97,7 @@ def dismiss_confirm(label,accept=True):
     # Standard Windows IDs: IDOK=1, IDCANCEL=2. Match ID rather than locale text.
     wanted=1 if accept else 2
     chosen=next((b for b in buttons if win32gui.GetDlgCtrlID(b['hwnd'])==wanted),None)
+    if not chosen:chosen=next((b for b in buttons if b['text'].replace('&','').lower()==('ok' if accept else 'cancel')),None)
     if not chosen:raise RuntimeError('Missing native dialog button '+str(buttons))
     l,t,r,b=chosen['rect'];pg.click((l+r)//2,(t+b)//2)
     report['actions'].append({'type':'native-confirm-button','accepted':accept,'dialog':dialog,'at':time.time()});time.sleep(2)
