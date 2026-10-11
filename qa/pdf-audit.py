@@ -6,8 +6,8 @@ import zxingcpp
 from PIL import Image
 
 root=Path(sys.argv[1])
-backup=json.loads((root/'verified-full-backup.json').read_text())
-jobs=json.loads((root/'printed-documents.json').read_text())
+backup=json.loads((root/'verified-full-backup.json').read_text(encoding='utf-8'))
+jobs=json.loads((root/'printed-documents.json').read_text(encoding='utf-8'))
 results=[]
 for index,job in enumerate(jobs,1):
     filename=str(index).zfill(2)+'-'+job['path'].split('\\')[-1]
@@ -49,5 +49,5 @@ for index,job in enumerate(jobs,1):
             assert str(record['no']) in ''.join(p['text'] for p in pages),('Invoice number missing from PDF',record)
             checks.append({'invoiceNo':record['no'],'total':inv['total'],'vat':inv['vat'],'issuedAt':inv['issuedAt'],'qrMatchesSavedInvoice':True})
     results.append({'file':filename,'pageCount':len(pages),'decodedQrCount':len(decoded),'checks':checks,'pages':pages})
-(root/'pdf-audit.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
+(root/'pdf-audit.json').write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps({'files':len(results),'pages':sum(x['pageCount']for x in results),'matchedInvoiceQrCodes':sum(len(x['checks'])for x in results)},indent=2))

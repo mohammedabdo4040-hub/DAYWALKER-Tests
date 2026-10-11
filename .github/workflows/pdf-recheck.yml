@@ -1,0 +1,64 @@
+name: DAYWALKER existing Windows PDF evidence audit
+on:
+  push:
+    branches: [daywalker/windows-qa]
+    paths: [qa/pdf-audit.py, qa/recheck-pdfs.json, .github/workflows/pdf-recheck.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Load fixed evidence reference
+        id: source
+        shell: pwsh
+        run: |
+          $reference = Get-Content qa/recheck-pdfs.json | ConvertFrom-Json
+          "run=$($reference.run)" >> $env:GITHUB_OUTPUT
+          "artifact=$($reference.artifact)" >> $env:GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.source.outputs.artifact }}
+          run-id: ${{ steps.source.outputs.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: evidence
+      - name: Verify tested candidate and successful operational suite
+        shell: python
+        run: |
+          import json, pathlib
+          ref=json.loads(pathlib.Path('qa/recheck-pdfs.json').read_text(encoding='utf-8'))
+          report=json.loads(pathlib.Path('evidence/results.json').read_text(encoding='utf-8'))
+          identity=json.loads(pathlib.Path('evidence/identity.json').read_text(encoding='utf-8-sig'))
+          assert report['failed']==0 and report['passed']==ref['passed'] and not report.get('fatal')
+          assert identity['candidateIndexSha256']==ref['candidateIndexSha256']
+          print('Verified original Windows evidence, candidate identity and',report['passed'],'passing cases.')
+      - name: Independently verify actual printed PDF values
+        shell: pwsh
+        run: |
+          python -m pip install pymupdf==1.26.7 zxing-cpp==2.3.0 Pillow==11.3.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/pdf-audit.py evidence
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/pdf-audit.py evidence/discount-pdfs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DAYWALKER-PDF-Audit-${{ github.run_number }}
+          path: |
+            evidence/pdf-audit.json
+            evidence/discount-pdfs/pdf-audit.json
+            evidence/identity.json
+            evidence/results.json
+            qa/recheck-pdfs.json
+          if-no-files-found: error
+          retention-days: 14
