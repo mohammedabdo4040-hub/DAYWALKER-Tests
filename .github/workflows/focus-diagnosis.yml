@@ -1,4 +1,4 @@
-name: DAYWALKER 5.21.8 release verification
+name: DAYWALKER 5.21.9 release verification
 on:
   push:
     branches: [daywalker/focus-diagnosis]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   diagnose:
     runs-on: windows-2022
-    timeout-minutes: 18
+    timeout-minutes: 22
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       PYTHONUTF8: '1'
@@ -28,17 +28,25 @@ jobs:
         run: node qa/focus-repair.cjs
       - name: Apply release changes with protected generator identities
         run: node qa/release-5218.cjs
+      - name: Measure previous release on the same Windows runner
+        run: node qa/variety-check.cjs --baseline
+      - name: Apply moderate cross-company variety
+        run: node qa/release-5219.cjs
+      - name: Verify moderate rules and production JavaScript
+        run: node qa/variety-unit.cjs
+      - name: Verify limited product pools, dates and save revalidation
+        run: node qa/variety-check.cjs
       - name: Verify counts, archive, generation and cross-company results
         run: node qa/release-check.cjs
       - name: Diagnose using native Windows input without Playwright or DevTools
         run: python qa/native-focus.py
       - name: Package exact tested clean complete application
-        run: python qa/package-5218.py
+        run: python qa/package-5219.py
       - name: Upload full release
         uses: actions/upload-artifact@v4
         with:
-          name: DAYWALKER-5.21.8-Full
-          path: artifacts/DAYWALKER_5.21.8_Full.zip
+          name: DAYWALKER-5.21.9-Full
+          path: artifacts/DAYWALKER_5.21.9_Full.zip
           compression-level: 0
           retention-days: 30
       - name: Upload screenshots, screen recording and event evidence
@@ -48,5 +56,5 @@ jobs:
           name: DAYWALKER-native-focus-${{ github.run_number }}
           path: |
             artifacts/
-            !artifacts/DAYWALKER_5.21.8_Full.zip
+            !artifacts/DAYWALKER_5.21.9_Full.zip
           retention-days: 14

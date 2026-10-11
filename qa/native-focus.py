@@ -8,7 +8,7 @@ import imageio_ffmpeg
 ROOT=pathlib.Path.cwd(); OUT=ROOT/'artifacts'; OUT.mkdir(exist_ok=True)
 APP=ROOT/'node_modules/electron/dist/resources/app'; EXE=APP.parent.parent/'DAYWALKER.exe'
 LOG=OUT/'native-electron.log'; REPORT=OUT/'native-focus-results.json'
-report={'started':time.time(),'method':'Native Windows mouse/keyboard without Playwright/CDP/DevTools. Passive observation and isolated synthetic fixture injected into hash-verified release 5.21.8.','checks':[],'actions':[],'errors':[]}
+report={'started':time.time(),'method':'Native Windows mouse/keyboard without Playwright/CDP/DevTools. Passive observation and isolated synthetic fixture injected into hash-verified release 5.21.9.','checks':[],'actions':[],'errors':[]}
 process=None; stop=threading.Event(); main_hwnd=None; parsed=[]; log_offset=0; pending=''
 ctypes.windll.user32.SetProcessDPIAware()
 pg.PAUSE=.15; pg.FAILSAFE=False
