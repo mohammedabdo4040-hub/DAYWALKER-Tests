@@ -1,0 +1,21 @@
+{
+  "version": "5.21.5",
+  "electron": "44.4.5",
+  "parts": 14,
+  "payloadSha256": "9d66d56a5fd5b583127b29e058b2b7e87637712d5a59f99dfa0b87c4124628fd",
+  "exeSha256": "44f7f75e8a99c07e323029854f7d2b20bfbf2e21e80ff754c17cb06beb7b45a2",
+  "files": {
+    "file-paths.cjs": "036c0f985076f5e8d91f67a7c33b5a0fd5db69a0b6d7af7941cfc57d89f7f921",
+    "daywalker.png": "8cc1807627cbaadb32c1e36902a19da4e2f6952d1788854745a38dd71182f73d",
+    "preload.cjs": "d92443da611b8884ef7cf00ee19286552963e03e6e28fd6dc0b8c9edea280b92",
+    "daywalker.ico": "2c25947292008c1f55b92359da954567bbb7986d27d63ec983d08196a3463606",
+    "main.cjs": "c21d59452d5f0378a69b26672a24f9dc565db22fc82bc398fdcd8ad38cd634be",
+    "preferences.cjs": "4dc97bd731e54d7f25244b2c2b86b85925def9e674be0854310cf006f6ea1be7",
+    "portable-data.cjs": "20f9ba205cc92cffc49ff7ee8c0017d42d8f35b6acb7a41d81118533df3f088e",
+    "index.html": "1e80afcf8d91932917274f81e731a174a7f3bbad9070160dc58070ff8cb36edd",
+    "package.json": "b17151dfaa2918b7987de27638d8a434e9d7ef9a268af982359c2e1166bde1d5",
+    "sqlite.cjs": "0ebcf24a0eaedb4b0d6fd537ee33b0dd81f233d31558e37a0099fa86c46e4cef",
+    "print-service.cjs": "d33c8223c26ef74ff5f24035e6270c12b0f4e65b3a5449a4c88753d5057bccc6",
+    "docs/DAYWALKER_User_Guide_AR.html": "e7c84c3923efb25c984037707befc66f3ce4b0a2865e2e67272c6df4d4e9da0a"
+  }
+}

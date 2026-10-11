@@ -1,2 +1,11 @@
-# DAYWALKER-Tests
-DAYWALKER-Tests
+# DAYWALKER — actual Windows QA
+
+This private test branch runs the unmodified DAYWALKER 5.21.5 application on a GitHub-hosted Windows 2022 machine. It uses Playwright's Electron driver, real Chromium rendering, the production preload/IPC, SQLite and Preferences. The complete original application is reconstructed from binary chunks. Its SHA-256 and every application file are verified. The Electron executable must match the original DAYWALKER.exe byte for byte before launch.
+
+Synthetic fixtures are inserted through the application's data APIs in a separate `DAYWALKER_TEST_DATA` directory. No customer data is included. Controls under test are operated through Playwright UI actions; API fixture setup and API-only assertions are identified in the report. The production generator is not replaced or mocked.
+
+Each run uploads JSON results, screenshots, renderer errors, a Playwright trace, an inventory of controls and any generated PDFs. A failed preparation or startup is a failed run, not a pass. Run this branch from Actions or push a test revision. There is no manual button checklist for the user.
+
+## Honest scope
+
+The first run targets startup, fresh data, fixed Q3 2026 quarter plans, generation, unlocked controls, company changes retaining inputs, new groups, profiles, save/restart persistence and actual PDF rendering. It is an initial regression suite, **not proof that every command has passed**. Inventory entries without an explicit test remain untested. Physical printers, native OS file dialogs, all company editor commands and a broad statistical generator-diversity comparison still require dedicated cases. No test result is claimed before an actual successful run.

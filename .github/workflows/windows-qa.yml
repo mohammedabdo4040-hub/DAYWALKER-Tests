@@ -1,0 +1,36 @@
+name: DAYWALKER real Windows QA
+on:
+  push:
+    branches: [daywalker/windows-qa]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: daywalker-windows-qa
+  cancel-in-progress: false
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Reconstruct and verify original application
+        shell: pwsh
+        run: ./qa/prepare.ps1
+      - name: Exercise application on Windows
+        run: npm test
+      - name: Upload evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAYWALKER-Windows-QA-${{ github.run_number }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,7 @@
+{
+  "name": "daywalker-windows-qa",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {"test": "node qa/windows.cjs"},
+  "devDependencies": {"electron": "44.4.5", "playwright": "1.56.1"}
+}
