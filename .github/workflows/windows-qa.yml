@@ -21,6 +21,8 @@ jobs:
           node-version: '24'
       - name: Install pinned test dependencies
         run: npm install --no-audit --no-fund
+      - name: Download the pinned Electron executable
+        run: node node_modules/electron/install.js
       - name: Reconstruct and verify original application
         shell: pwsh
         run: ./qa/prepare.ps1

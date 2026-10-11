@@ -1,6 +1,7 @@
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force artifacts | Out-Null
 $manifest = Get-Content qa/manifest.json -Raw | ConvertFrom-Json
+@{ stage='preparing'; version=$manifest.version; utc=(Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json | Set-Content artifacts/preparation.json -Encoding utf8
 $zip = Join-Path $PWD 'app.zip'
 $output = [System.IO.File]::Create($zip)
 try {
