@@ -11,3 +11,9 @@ Protected generator, worker and quarter scripts remain byte-identical; embedded 
 Validation: ten folder logic cases plus nine actual Windows/Electron UI and PDF scenarios, alongside the previous 86 regression checks. No physical printer is claimed tested. The test uses synthetic data only.
 
 The first Windows run passed normal invoices/vouchers and reprints, then rejected a synthetic mixed-client document whose unbounded heading margins created extra physical pages. The synthetic fixture now bounds its headings/sheets, and a separate mixed-client test uses the real company invoice templates. The production pagination guard was retained unchanged.
+
+## Final verification
+
+Windows run 38168862133 completed successfully on tested commit `54b70f5c7a6157db174d7acef94f888fdca5d4c9`. All 105 checks passed. 89 application/runtime files matched the manifest; clean archive contains no Data, Prints, Profile or Backup.
+
+Delivered full ZIP is byte-identical to the CI-produced ZIP. SHA-256: `59cd16cc2e139d551ad9589908256870c25140f5b72d312cf40ec7807240cd7a` (163807714 bytes). The separately delivered Arabic HTML report adds independently rendered PDF examples and actual relative save paths. Independent pypdf parsing verified page counts, customer separation and 901/903 versus 902 page order.
