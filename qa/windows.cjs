@@ -213,6 +213,7 @@ async function run(){
   await require('./deep.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
   await require('./editors.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
   await require('./extended.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
+  await require('./print-update-tests.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,write,out,report});
   await require('./archive-load.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{

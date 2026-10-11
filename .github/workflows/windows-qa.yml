@@ -37,6 +37,8 @@ jobs:
           python qa/pdf-audit.py artifacts
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python qa/pdf-audit.py artifacts/discount-pdfs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/print-pdf-audit.py artifacts
       - name: Upload evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4

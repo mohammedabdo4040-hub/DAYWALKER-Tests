@@ -1,11 +1,11 @@
 {
-  "version": "5.21.6",
+  "version": "5.21.7",
   "baseVersion": "5.21.5",
-  "css": "\n/* 5.21.6: size totals against their column width, including 1100px windows. */\n.dw-smart-progress-totals{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important}\n.dw-smart-total{flex-wrap:wrap;gap:6px 12px;min-width:0}\n.dw-smart-total>div{flex:1 1 140px;min-width:0}\n.dw-smart-total span{font-size:11px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}\n.dw-smart-total small{font-size:9px;line-height:1.4}\n.dw-smart-total b{flex:0 0 auto;max-width:100%;font-size:13px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;text-align:end}\n",
+  "css": "\n/* 5.21.7: size totals against their column width, including 1100px windows. */\n.dw-smart-progress-totals{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important}\n.dw-smart-total{flex-wrap:wrap;gap:6px 12px;min-width:0}\n.dw-smart-total>div{flex:1 1 140px;min-width:0}\n.dw-smart-total span{font-size:11px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}\n.dw-smart-total small{font-size:9px;line-height:1.4}\n.dw-smart-total b{flex:0 0 auto;max-width:100%;font-size:13px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;text-align:end}\n",
   "originalIndexSha256": "1e80afcf8d91932917274f81e731a174a7f3bbad9070160dc58070ff8cb36edd",
-  "candidateIndexSha256": "2549882ebf189765660476cb3f1825c48e75d864db0b555d777d6633885cd41d",
+  "candidateIndexSha256": "32073c191a44af8c084346539103af4ec67246a44b0f756977d9efca0c444512",
   "originalPackageSha256": "b17151dfaa2918b7987de27638d8a434e9d7ef9a268af982359c2e1166bde1d5",
-  "candidatePackageSha256": "8f00455468f8e75b93493f58646822a53ec85105a656ae51112e6b8b1f91b054",
+  "candidatePackageSha256": "33bb285f0eee29552c5eb357f21e8852e8e2e8dc8c1fa2516cbbf887d040af21",
   "generatorScriptsUnchanged": {
     "dw-smart-worker-source": "2c5f1c8a64fd96c46c2f1d06c19bd70911d5aae6f545bdd8d05406543d959d5e",
     "dw-smart-worker-client-r1": "840444fbb93c9c2f95dd7f953adaaa2b8fbe8ed79994a116736866e8e2adb957"
@@ -22,7 +22,15 @@
   ],
   "daywalkerProChange": {
     "baselineSha256": "5c1f24843df7bdbc6fbeb21564e9c33e164ea90f2a5ae525cff1d79ba0ef619a",
-    "scope": "Only full-clear button handler changes; generator code within script is unchanged.",
-    "candidateSha256": "5a524d0ce12f885789b7d70519ed8b0bf7d36a7348e31d6a2ca181035b3cea95"
+    "scope": "Only full-clear handler and archive print preparation change; generator algorithms unchanged.",
+    "candidateSha256": "9e0c43d174178a6207da8161a7bf6217afdf49c4bc7a4ce3618b38723ff686f6"
+  },
+  "extraFiles": {
+    "print-service.cjs": "4b8efc51238a693b44d6cedfe6bf6882fc657a4ad0db590b0c7e7ddbe3d65754",
+    "print-dialog-service.cjs": "9b40a2433b85b4f05aa94dc393bb63e864ed1ad20cab62faf765ea7cb40c3b3b",
+    "print-options.cjs": "e721413999117742a5126a9b68ceb0447a41fa912afa52aec1821ecc13a850f2",
+    "print-dialog-preload.cjs": "450e8018cfd11f20704652f2329978d1f3b21fd525185ea189959e8286c43f52",
+    "print-dialog.html": "86eb368c36a47e3b91633d734d89e88d4e96d3d5828c310cc47a543a9aa35e7f",
+    "print-dialog.js": "9f5222138fc81a0e20ec58d9f0d0843ee9312bc739945bd914163b623aced940"
   }
 }
