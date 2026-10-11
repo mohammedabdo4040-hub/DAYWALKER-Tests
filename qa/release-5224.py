@@ -4,6 +4,11 @@ before={p.name:sha(p.read_bytes()) for p in root.iterdir() if p.is_file()}
 assert json.loads((root/'package.json').read_text())['version']=='5.22.3'
 s=(root/'index.html').read_text(encoding='utf-8');original=s
 css=pathlib.Path('qa/unified-editor.css').read_text(encoding='utf-8')
+# Retire the old light-only save-button color after the shared editor mounts.
+legacy='html[data-dw-invoice-preview][data-dw-theme=light] #controlPanel :is(#saveInvoice,#saveAndPrint,.invoice-action-dock .primary,.invoice-action-dock .good)'
+assert s.count(legacy)==1
+s=s.replace(legacy,legacy.replace('html[','html:not([data-dw-unified])[',1))
+
 # A single screen stylesheet is appended to the existing desktop stylesheet, and one shared mount owns the DOM layout.
 assert s.count('s.textContent+=paletteCSS;d.head?.appendChild(s)')==1
 s=s.replace('s.textContent+=paletteCSS;d.head?.appendChild(s)','s.textContent+=paletteCSS+'+json.dumps(css,ensure_ascii=False)+';d.head?.appendChild(s);window.DAYWALKER_UNIFIED_EDITOR.install(frame)')
