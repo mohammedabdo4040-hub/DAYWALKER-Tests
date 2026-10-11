@@ -12,7 +12,7 @@ Each run uploads JSON results, screenshots, renderer errors, a Playwright trace,
 
 The first run targets startup, fresh data, fixed Q3 2026 quarter plans, generation, unlocked controls, company changes retaining inputs, new groups, profiles, save/restart persistence and actual PDF rendering. It is an initial regression suite, **not proof that every command has passed**. Inventory entries without an explicit test remain untested. Physical printers, native OS file dialogs, all company editor commands and a broad statistical generator-diversity comparison still require dedicated cases. No test result is claimed before an actual successful run.
 
-## Current candidate
+## Earlier candidate 5.21.6
 
 5.21.6 fixes clipped generator amounts at the minimum window width. The baseline files are verified before applying this small layout/version patch, and the resulting files must match recorded SHA-256 values. The generator worker and client are byte-identical to 5.21.5. In the shared application controller, only the full-clear handler changed; the generator code within that controller is unchanged. Baseline run 3 passed 20/21 cases (the failed PDF harness case was subsequently repaired); baseline run 4 passed 49/51 cases. Run 4 found an actual amount-layout defect and a test selector error in the products navigation check. Neither baseline was certified for client handoff. Further backup, restore, authorization and stress cases are being added.
 
@@ -38,3 +38,10 @@ The Windows suite adds interleaved four-group fixtures, actual print-dialog oper
 Run 20 exposed frame reloads while changing paper size, rasterized grayscale text and a generic scale-validation error; these were fixed before approval. Async database conditions now use awaited polling, since the automation library treated a returned Promise as truthy before resolving its boolean value. This correction does not change product-deletion application code.
 
 The generator worker/client remain identical; compared with 5.21.6, only archive printing changed inside the shared generator controller.
+
+
+### Final 5.21.7 verification
+
+Windows run [38127485035](https://github.com/mohammedabdo4040-hub/DAYWALKER-Tests/actions/runs/38127485035), commit `cf994262c47fa3945af0d52ce573793c3290392d`, completed the operational suite and independent Windows PDF audits successfully. Run 21's customer-edit assertion read the name before saving completed; waiting for persistence in all three companies fixed the test without changing application files.
+
+The new combined PDF evidence has 13 invoice pages (10 matching QR codes), 10 voucher pages in matching group order, and a two-page 220×310 mm grayscale subset. The original production PDF audit covers another 12 documents / 29 pages / 12 invoice QR codes. Tested index SHA-256: `32073c191a44af8c084346539103af4ec67246a44b0f756977d9efca0c444512`; extra print-module hashes are recorded in `qa/candidate.json` and the evidence identity manifest.
