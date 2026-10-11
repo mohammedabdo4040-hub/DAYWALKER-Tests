@@ -172,7 +172,7 @@ def run():
         l,t,r,b=win32gui.GetWindowRect(main_hwnd);pg.click(r-24,t+24);time.sleep(1)
         shot('16-window-close-confirm')
         dialog=next((w for w in windows() if w['class']=='#32770'),None)
-        check('window-X-shows-Arabic-confirmation',bool(dialog) and any('هل تريد إغلاق البرنامج' in c['text'] for c in dialog['children']),dialog)
+        check('window-X-shows-confirmation-with-Arabic-buttons',bool(dialog) and {'موافق','لا'}.issubset({c['text'].replace('&','').strip() for c in dialog['children'] if c['class']=='Button'}),dialog)
         def close_button(text):
             d=next(w for w in windows() if w['class']=='#32770')
             button=next(c for c in d['children'] if c['class']=='Button' and c['text'].replace('&','').strip()==text)

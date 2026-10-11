@@ -52,6 +52,7 @@ script('daywalker-pro',s=>{
   }
 `;
  s=s.slice(0,a)+newGroups+s.slice(b);
+ s=once(s,'        $("dwpArcQuarter").value = "";$("dwpArcGroup").value = "";','        $("dwpArcQuarter").value = "";$("dwpArcGroup").value = "";$("dwpArcGroupSearch").value = "";');
  s=once(s,'    $("dwpRefreshGroups").onclick = renderGroups;',`    $("dwpRefreshGroups").onclick = renderGroups;
     var groupSearchTimer;$("dwpArcGroupSearch").addEventListener('input',function(){clearTimeout(groupSearchTimer);groupSearchTimer=setTimeout(renderGroups,180)});`);
  // Keep group keys intact while making the dropdown meaningful.
