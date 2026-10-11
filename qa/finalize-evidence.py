@@ -37,7 +37,8 @@ with zipfile.ZipFile(dest/'DAYWALKER_QA_Evidence.zip','w',zipfile.ZIP_DEFLATED,c
   if p.is_file()and p.suffix.lower()in ['.png','.json','.pdf','.csv','.log','.txt','.md']and 'report-figures'not in p.parts:
    z.write(p,'Windows/'+p.relative_to(root).as_posix())
  z.write(dest/'DAYWALKER_Control_Coverage.csv','DAYWALKER_Control_Coverage.csv')
- for name in ['generator-preservation.json','runtime-component-equivalence.json']:
+ z.write(dest/'DAYWALKER_Windows_QA_AR.html','DAYWALKER_Windows_QA_AR.html')
+ for name in ['generator-preservation.json','runtime-component-equivalence.json','customer-import-before.json']:
   p=Path('recovered')/name
   if p.exists():z.write(p,'Verification/'+name)
 manifest={'run':run,'passed':r['passed'],'failed':r['failed'],'reportPages':len(doc),'printedPages':len(thumbs),'files':{}}

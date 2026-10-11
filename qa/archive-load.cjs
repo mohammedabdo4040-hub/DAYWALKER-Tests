@@ -1,6 +1,9 @@
 'use strict';
-const assert=require('node:assert/strict');
-module.exports=async function({page,test,click,fill,select,fields,waitReady,generated,checkInvoices,write,report}){
+const assert=require('node:assert/strict'),path=require('node:path');
+module.exports=async function({page,app,test,click,fill,select,fields,waitReady,generated,checkInvoices,write,out,report}){
+ // Full DOM trace snapshots distort latency for 6000 rendered rows; retain real screenshots and action logs.
+ await app.context().tracing.stop({path:path.join(out,'trace-before-large-archive.zip')});
+ await app.context().tracing.start({screenshots:true,snapshots:false,sources:true});
  await test('100-large-archive-fixture-6000-invoices','synthetic fixture through validated full restore; not UI coverage',async()=>{
   const t=Date.now();const result=await page.evaluate(async()=>{
    const b=await DAYWALKER_PRO.collectBackup(),counts={};
@@ -22,9 +25,10 @@ module.exports=async function({page,test,click,fill,select,fields,waitReady,gene
   let t=Date.now();await click('[data-sb="archive"]');await click('#dwpArcInvoices');await click('#dwpArcClearFilters');await select('#dwpArcQuarter','2026-Q3');await click('#dwpArcRefresh');await page.waitForFunction(()=>Number(document.getElementById('dwpArcResultCount').textContent)===6000,null,{timeout:45000});let allMs=Date.now()-t;
   t=Date.now();await select('#dwpArcCompany','hail');await page.waitForFunction(()=>Number(document.getElementById('dwpArcResultCount').textContent)===2000);let companyMs=Date.now()-t;
   const no=await page.locator('#dwpArcList input[data-arc-key]').first().getAttribute('data-arc-key');
-  t=Date.now();await fill('#dwpArcSearch','NO SUCH ARCHIVE CUSTOMER');await page.waitForFunction(()=>Number(document.getElementById('dwpArcResultCount').textContent)===0);let searchMs=Date.now()-t;
+  await page.evaluate(()=>{const input=document.getElementById('dwpArcSearch'),count=document.getElementById('dwpArcResultCount');window.__qaArchiveSearchMs=null;let start;input.addEventListener('input',()=>{start=performance.now()},{once:true,capture:true});const observer=new MutationObserver(()=>{if(count.textContent.trim()==='0'&&start!=null){observer.disconnect();requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__qaArchiveSearchMs=performance.now()-start}))}});observer.observe(count,{childList:true,characterData:true,subtree:true});});
+  t=Date.now();await fill('#dwpArcSearch','NO SUCH ARCHIVE CUSTOMER');await page.waitForFunction(()=>Number(document.getElementById('dwpArcResultCount').textContent)===0);let searchMs=Date.now()-t;await page.waitForFunction(()=>Number.isFinite(window.__qaArchiveSearchMs));const appSearchMs=await page.evaluate(()=>window.__qaArchiveSearchMs);
   await fill('#dwpArcSearch','LOAD ARCHIVE hail');await page.waitForFunction(()=>Number(document.getElementById('dwpArcResultCount').textContent)===2000);await click('#dwpArcSelectAll');assert.equal(await page.locator('#dwpArcList input[data-arc-key]:checked').count(),2000);await click('#dwpArcClearSelection');assert.equal(await page.locator('#dwpArcList input[data-arc-key]:checked').count(),0);await click('#dwpArcClearFilters');
-  assert.ok(allMs<30000,'All-archive load under 30s');assert.ok(companyMs<10000,'Company filter under 10s');assert.ok(searchMs<5000,'Empty search under 5s');return {historicalInvoices:6000,allMs,companyMs,searchMs,sample:no};
+  const measured={historicalInvoices:6000,allMs,companyMs,searchMs,appSearchMs,sample:no};write('large-archive-ui-performance.json',measured);assert.ok(allMs<30000,'All-archive load: '+allMs+'ms');assert.ok(companyMs<10000,'Company filter: '+companyMs+'ms');assert.ok(appSearchMs<5000,'Input-to-render search: '+appSearchMs+'ms');return measured;
  });
  await test('102-generator-with-large-invoice-history','UI generation and customer responsiveness with 2000 historical invoices per company',async()=>{
   await click('[data-sb="batch"]');await waitReady();await fields({dwpCount:3,dwpTarget:10000,dwpStart:'2026-10-01',dwpEnd:'2026-10-10',dwpMinItems:2,dwpMaxItems:4,dwpMinLineQty:1,dwpMaxLineQty:0,dwpTargetMode:'standard',dwpBasis:'net',dwpOptimize:'standard',dwpMinInv:0,dwpMaxInv:0,dwpRepeatLimit:0,dwpSimilarityLimit:60,dwpMinGap:0});const result=[];
