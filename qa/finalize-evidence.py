@@ -44,10 +44,11 @@ for i in sorted(set([0,1,10,min(60,len(doc)-1),len(doc)-1])):doc[i].get_pixmap(m
 subprocess.run([sys.executable,str(qa/'package-release.py'),str(root),str(dest),run],check=True)
 with zipfile.ZipFile(dest/'DAYWALKER_QA_Evidence.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6)as z:
  for p in sorted(root.rglob('*')):
-  if p.is_file()and p.suffix.lower()in ['.png','.json','.pdf','.csv','.log','.txt','.md']and 'report-figures'not in p.parts:
-   z.write(p,'Windows/'+p.relative_to(root).as_posix())
+  if p.is_file()and p.suffix.lower()in ['.png','.json','.pdf','.csv','.log','.txt','.md','.zip']and 'report-figures'not in p.parts:
+   z.write(p,'Windows/'+p.relative_to(root).as_posix(),compress_type=zipfile.ZIP_STORED if p.suffix=='.zip' else zipfile.ZIP_DEFLATED)
  z.write(dest/'DAYWALKER_Control_Coverage.csv','DAYWALKER_Control_Coverage.csv')
  z.write(dest/'DAYWALKER_Windows_QA_AR.html','DAYWALKER_Windows_QA_AR.html')
+ z.write(dest/'DAYWALKER_Desktop_5.21.6.sha256','DAYWALKER_Desktop_5.21.6.sha256')
  for name in ['generator-preservation.json','runtime-component-equivalence.json','customer-import-before.json']:
   p=Path('recovered')/name
   if p.exists():z.write(p,'Verification/'+name)
