@@ -2,6 +2,8 @@
 html[data-dw-unified] {--ue-bg:#f4f8fb;--ue-card:#ffffff;--ue-line:#c6d7e0;--ue-ink:#214353;--ue-muted:#587584;--ue-input:#fff;--ue-soft:#edf4f7}
 html[data-dw-unified][data-dw-theme=dark] {--ue-bg:#102936;--ue-card:#163643;--ue-line:#355b6b;--ue-ink:#edf6f8;--ue-muted:#afc8d2;--ue-input:#102c39;--ue-soft:#1c414e}
 html[data-dw-unified] .dw-unified-host {padding:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:var(--ue-bg)!important;color:var(--ue-ink)!important;font:12px/1.5 'Segoe UI',Tahoma,Arial!important;direction:rtl}
+html[data-dw-unified] .dw-unified-host .ue-tabs>button {background:var(--ue-soft)!important;color:var(--ue-ink)!important;border-color:var(--ue-line)!important}
+html[data-dw-unified] .dw-unified-host .ue-tabs>button.active {background:#168781!important;color:white!important;border-color:#239c97!important}
 html[data-dw-unified] .dw-unified-host * {box-sizing:border-box}
 html[data-dw-unified] .dw-unified-host>.dw-panels {min-height:0!important;overflow:hidden!important;flex:1!important}
 html[data-dw-unified] .dw-unified-host .dw-unified-invoice.active {display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important;padding:0!important;gap:0!important;flex:1!important}
@@ -27,7 +29,7 @@ html[data-dw-unified] .dw-unified-invoice .ue-details>summary {cursor:pointer;fo
 html[data-dw-unified] .dw-unified-invoice .ue-details-body {display:flex!important;flex-direction:column!important;padding:10px!important;gap:10px!important;min-width:0!important}
 html[data-dw-unified] .dw-unified-invoice .ue-details-body :is(.du5-customer-legal,.ph4-customer-drawer){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:0!important;background:transparent!important;border:0!important}
 html[data-dw-unified] .dw-unified-invoice #ph4CustomerToggle {display:none!important}
-html[data-dw-unified] .dw-unified-invoice .ue-state :is(.ph4-docbar,.du5-docbar,.hh-v260-docbar){display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;margin:0!important;padding:8px 10px!important;border:1px solid var(--ue-line)!important;border-radius:8px!important;background:var(--ue-soft)!important;color:var(--ue-ink)!important;position:static!important}
+html[data-dw-unified] .dw-unified-invoice .ue-state :is(.ph4-docbar,.du5-docbar,.hh-v260-docbar){display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;margin:0!important;padding:8px 10px!important;border:1px solid var(--ue-line)!important;border-radius:8px!important;background:var(--ue-soft)!important;color:var(--ue-ink)!important;position:static!important;min-height:74px!important}
 html[data-dw-unified] .dw-unified-invoice .ue-state :is(.ph4-docactions,.du5-doc-actions){display:flex!important;flex-wrap:wrap!important;gap:5px!important;width:100%!important}
 html[data-dw-unified] .dw-unified-invoice .ue-state button{min-height:28px!important;padding:4px 7px!important;font-size:10px!important}
 html[data-dw-unified] .dw-unified-invoice .ue-items-tools{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:6px!important;margin-bottom:10px!important}

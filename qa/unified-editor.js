@@ -8,7 +8,7 @@ function install(frame){
  pending.add(d);let attempts=0;
  function mount(){
   const hail=!!d.getElementById('fDate');
-  if(hail&&(!d.getElementById('hhV262SearchWrap')||!w.DAYWALKER_HAIL_INVOICE_API?.collect||!d.getElementById('hhV260Add1')||!d.getElementById('hhPane_backup'))){if(++attempts<120)w.setTimeout(mount,100);else console.error('Unified invoice editor readiness timed out');return;}
+  if(hail&&(!d.getElementById('hhV262SearchWrap')||!w.DAYWALKER_HAIL_INVOICE_API?.collect||!d.getElementById('hhV260Add1')||!d.getElementById('hhPane_backup')||!d.getElementById('hhV261NumInfo'))){if(++attempts<120)w.setTimeout(mount,100);else console.error('Unified invoice editor readiness timed out');return;}
   const E=id=>d.getElementById(id),Q=s=>d.querySelector(s),make=(tag,cls,text)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
   const pane=Q(hail?'.hh-parity-pane[data-hh-pane="invoice"]':'.dw-panel[data-panel="invoice"]');if(!pane)return;
   const host=hail?Q('.app>.panel'):E('controlPanel');host.classList.add('dw-unified-host');pane.classList.add('dw-unified-invoice');
@@ -32,7 +32,7 @@ function install(frame){
    for(const [id,label] of [['fVat','الرقم الضريبي'],['fAddr','عنوان العميل']])move(field(id,label),customerBody);
    for(const [id,label] of [['fPay','طريقة الدفع'],['fStatement','البيان'],['fSales','المندوب']])move(field(id,label),moreBody);
    move(E('hhV260SavedBanner'),state);move(E('hhV260Check'),moreBody);
-   const qs=E('hhV261OpenNum');move(qs,moreBody);
+   move(E('hhV261Quick'),moreBody);move(E('hhV261NumInfo'),moreBody);
    const voucher=make('button','','سند بيت هايل');voucher.type='button';voucher.onclick=()=>w.parent.document.getElementById('bRec').click();moreBody.append(voucher);
    // Hide the redundant type bar only while the invoice is active. It remains available to return from vouchers.
    const od=w.parent.document;if(!od.getElementById('ue-nested')){const st=od.createElement('style');st.id='ue-nested';st.textContent='@media screen{html.dw-desktop-nested .shell:has(#inv.active){grid-template-rows:minmax(0,1fr)!important}html.dw-desktop-nested .shell:has(#inv.active)>.bar{display:none!important}}';od.head.append(st);}

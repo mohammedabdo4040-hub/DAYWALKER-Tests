@@ -21,12 +21,12 @@ for(const key of ['kh','du','hail'])await test('editor-input-save-reload-'+key,a
  await customerDetails.locator(':scope>summary').click();
  const savedName=await f.locator(key==='hail'?'#fCust':'#qCustomer').inputValue();assert.ok(savedName);
  await f.locator(key==='hail'?'#hhV260Save':'#saveInvoice').click();
- await page.waitForFunction(async({c,no})=>Number((await DAYWALKER.data.invoices(c).all()).find(x=>String(x.invoiceNo)===no)?.discount??-1)===10,{c:company,no:String(inv.invoiceNo)});
+ let committed=false;for(let attempt=0;attempt<200;attempt++){const value=await page.evaluate(async({c,no})=>Number((await DAYWALKER.data.invoices(c).all()).find(x=>String(x.invoiceNo)===no)?.discount??-1),{c:company,no:String(inv.invoiceNo)});if(value===10){committed=true;break}await page.waitForTimeout(100)}assert.ok(committed,'Edited discount reached durable invoice storage');
  const saved=await page.evaluate(async({c,no})=>(await DAYWALKER.data.invoices(c).all()).find(x=>String(x.invoiceNo)===no),{c:company,no:String(inv.invoiceNo)});
  fs.writeFileSync(path.join(out,'unified-saved-'+key+'.json'),JSON.stringify({saved,diagnostic:await f.evaluate(async no=>({local:typeof idbGet==='function'?await idbGet('invoices',no):null,ui:typeof calcTotals==='function'?calcTotals():null,state:typeof state!=='undefined'?state:null} ),String(inv.invoiceNo))},null,2));
  const totalText=await f.locator(key==='hail'?'#ueNet':'#uiNet').innerText();assert.ok(Math.abs(Number(totalText.replace(/,/g,''))-Number(saved.total))<.02,totalText+' / '+saved.total);
  await shot(key+'-edited');
- await f.locator(key==='hail'?'#hhV260New':'#newInvoice').click();assert.ok(await f.locator(key==='hail'?'#fCust':'#qCustomer').isEnabled());
+ await f.locator(key==='hail'?'#hhV260New':'#newInvoice').click();await f.waitForFunction(()=>!window.__dwQuarterAllocating&&(document.getElementById('qInvNo')?.value||document.getElementById('fNo')?.value)&&!(typeof currentInvoiceLoaded!=='undefined'?currentInvoiceLoaded:document.getElementById('fNo')?.dataset.dwId));assert.ok(await f.locator(key==='hail'?'#fCust':'#qCustomer').isEnabled());
  await f.evaluate(async inv=>{if(window.DAYWALKER_HAIL_INVOICE_API)await DAYWALKER_HAIL_INVOICE_API.loadInvoice(String(inv.invoiceNo));else await loadInvoice(String(inv.invoiceNo));},saved);
  assert.equal(await discount.inputValue(),'10');assert.equal(await f.locator(key==='hail'?'#fCust':'#qCustomer').inputValue(),savedName);
  return {company,invoiceNo:inv.invoiceNo,total:saved.total,discount:10,reloaded:true};

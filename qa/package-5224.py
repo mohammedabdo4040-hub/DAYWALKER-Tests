@@ -27,6 +27,10 @@ for theme,width in [('dark',1500),('light',1100)]:
   image=out/('unified-'+key+'-'+theme+'-'+str(width)+'.png')
   assert image.is_file(),image
   images+='<figure><figcaption>'+label+' — '+('ليلي' if theme=='dark' else 'نهاري')+' — '+str(width)+'</figcaption><img src="data:image/png;base64,'+base64.b64encode(image.read_bytes()).decode()+'"></figure>'
+for key,label in labels.items():
+ image=out/('unified-'+key+'-totals-dark.png')
+ assert image.is_file(),image
+ images+='<figure><figcaption>'+label+' — الأصناف والإجماليات</figcaption><img src="data:image/png;base64,'+base64.b64encode(image.read_bytes()).decode()+'"></figure>'
 qa='<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>DAYWALKER 5.22.4</title><style>body{font:16px/1.9 Tahoma,Arial;max-width:1200px;margin:30px auto;padding:20px;background:#f5f8fa;color:#143443}h1,h2{color:#146d68}table{border-collapse:collapse;width:100%;background:white}td,th{border:1px solid #c9d9df;padding:10px;overflow-wrap:anywhere}figure{margin:24px 0;background:white;padding:12px;border:1px solid #c9d9df;border-radius:12px}img{width:100%;height:auto}figcaption{font-weight:bold;margin-bottom:10px}</style><h1>DAYWALKER 5.22.4 — توحيد واجهات الشركات</h1>'
 qa+='<p>تم توحيد بنية شاشات الفواتير للشركات الثلاث: ثلاثة تبويبات رئيسية، بيانات الفاتورة بنفس ترتيب الحقول، تفاصيل إضافية قابلة للفتح، أصناف وإجماليات، وشريط ثابت للحفظ والطباعة. يحتفظ كل زر بمعالج الحدث الأصلي، وتبقى قوالب المستندات ومولد المجموعات كما هي.</p>'
 qa+='<p>نجح '+str(sum(manifest['checks'].values()))+' تحققًا على ويندوز. شمل الفحص المظهر الليلي والنهاري بعرض 1100 و1500، والنقر على تبويبات الشركات وأدوات المولد ومرشحات الأرشيف، وتوليد المجموعات وحفظ PDF والتحقق من أسمائه. الصور التالية التُقطت من التطبيق أثناء الاختبار ببيانات تجريبية.</p>'
