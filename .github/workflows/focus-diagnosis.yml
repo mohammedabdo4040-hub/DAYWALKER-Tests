@@ -1,4 +1,4 @@
-name: DAYWALKER native Windows input diagnosis
+name: DAYWALKER 5.21.8 release verification
 on:
   push:
     branches: [daywalker/focus-diagnosis]
@@ -26,12 +26,27 @@ jobs:
         run: python -m pip install pyautogui==0.9.54 Pillow==11.3.0 pywin32==311 imageio-ffmpeg==0.6.0
       - name: Apply narrowly scoped dialog focus repair for comparison
         run: node qa/focus-repair.cjs
+      - name: Apply release changes with protected generator identities
+        run: node qa/release-5218.cjs
       - name: Diagnose using native Windows input without Playwright or DevTools
         run: python qa/native-focus.py
+      - name: Verify counts, archive, generation and cross-company results
+        run: node qa/release-check.cjs
+      - name: Package exact tested clean complete application
+        run: python qa/package-5218.py
+      - name: Upload full release
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAYWALKER-5.21.8-Full
+          path: artifacts/DAYWALKER_5.21.8_Full.zip
+          compression-level: 0
+          retention-days: 30
       - name: Upload screenshots, screen recording and event evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: DAYWALKER-native-focus-${{ github.run_number }}
-          path: artifacts/
+          path: |
+            artifacts/
+            !artifacts/DAYWALKER_5.21.8_Full.zip
           retention-days: 14

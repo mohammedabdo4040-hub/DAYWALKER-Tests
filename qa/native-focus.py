@@ -8,7 +8,7 @@ import imageio_ffmpeg
 ROOT=pathlib.Path.cwd(); OUT=ROOT/'artifacts'; OUT.mkdir(exist_ok=True)
 APP=ROOT/'node_modules/electron/dist/resources/app'; EXE=APP.parent.parent/'DAYWALKER.exe'
 LOG=OUT/'native-electron.log'; REPORT=OUT/'native-focus-results.json'
-report={'started':time.time(),'method':'Native Windows mouse/keyboard without Playwright/CDP/DevTools. Passive observation and isolated synthetic fixture injected into otherwise hash-verified 5.21.7.','checks':[],'actions':[],'errors':[]}
+report={'started':time.time(),'method':'Native Windows mouse/keyboard without Playwright/CDP/DevTools. Passive observation and isolated synthetic fixture injected into hash-verified release 5.21.8.','checks':[],'actions':[],'errors':[]}
 process=None; stop=threading.Event(); main_hwnd=None; parsed=[]; log_offset=0; pending=''
 ctypes.windll.user32.SetProcessDPIAware()
 pg.PAUSE=.15; pg.FAILSAFE=False
@@ -123,6 +123,9 @@ def run():
     if repair_file.exists():
         report['repair']=json.loads(repair_file.read_text())
         expected=report['repair']['files']['index.html']['after']
+    release_file=OUT/'release-identity.json'
+    if release_file.exists():
+        report['release']=json.loads(release_file.read_text());expected=report['release']['files']['index.html']
     if report['baselineIndexSHA256']!=expected:raise RuntimeError('Unexpected production baseline')
     observer=(ROOT/'qa/focus-observer.js').read_text(encoding='utf-8')
     index.write_bytes(original+b'\n<script id="qa-passive-focus-observer">\n'+observer.encode()+b'\n</script>')
@@ -165,9 +168,27 @@ def run():
         click('.sv4-products-row button');shot('14-products-modal');click('#dwpProdSearch');pg.write('native-test',interval=.1);time.sleep(1.5)
         check('product-search-native-entry',state()['controls']['#dwpProdSearch']['value']=='native-test',state())
         click('.sv4-products-modal .sv4-close');probe('15-after-products-modal')
+        # Real window close control: No and Escape must preserve native focus and storage.
+        l,t,r,b=win32gui.GetWindowRect(main_hwnd);pg.click(r-24,t+24);time.sleep(1)
+        shot('16-window-close-confirm')
+        dialog=next((w for w in windows() if w['class']=='#32770'),None)
+        check('window-X-shows-Arabic-confirmation',bool(dialog) and any('هل تريد إغلاق البرنامج' in c['text'] for c in dialog['children']),dialog)
+        def close_button(text):
+            d=next(w for w in windows() if w['class']=='#32770')
+            button=next(c for c in d['children'] if c['class']=='Button' and c['text'].replace('&','').strip()==text)
+            l,t,r,b=button['rect'];pg.click((l+r)//2,(t+b)//2);time.sleep(2)
+        close_button('لا');check('close-No-keeps-process-running',process.poll() is None,{})
+        probe('17-after-declining-close')
+        key('alt','f4');time.sleep(1);key('esc');time.sleep(2)
+        check('Alt-F4-Escape-keeps-process-running',process.poll() is None,{})
+        click('#dwpGenerate');wait_for(lambda s:s.get('resultCount')==8 and not s.get('progress',{}).get('busy'),'generation-after-declining-close',110)
+        check('storage-and-generator-work-after-declining-close',True,state());shot('18-generator-after-close-cancel')
+        key('alt','f4');time.sleep(1);close_button('موافق');process.wait(timeout=15)
+        check('close-Yes-exits-application',process.poll() is not None,{'exitCode':process.returncode})
+
     finally:
         shot('99-final');stop.set();recorder.join(timeout=35)
-        if process:process.terminate();process.wait(timeout=20)
+        if process and process.poll() is None:process.terminate();process.wait(timeout=20)
         index.write_bytes(original)
         read_events();(OUT/'native-events.json').write_text(json.dumps(parsed,ensure_ascii=False,indent=2),encoding='utf-8')
         report['finished']=time.time();report['checksFailed']=sum(not x['passed'] for x in report['checks']);persist()
@@ -176,3 +197,5 @@ try:run()
 except Exception as e:
     report['errors'].append(traceback.format_exc());persist();print(traceback.format_exc(),flush=True)
     raise
+
+if report['errors'] or any(not x['passed'] for x in report['checks']):raise SystemExit(1)
