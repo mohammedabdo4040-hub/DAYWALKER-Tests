@@ -32,7 +32,7 @@ function install(frame){
    for(const [id,label] of [['fVat','الرقم الضريبي'],['fAddr','عنوان العميل']])move(field(id,label),customerBody);
    for(const [id,label] of [['fPay','طريقة الدفع'],['fStatement','البيان'],['fSales','المندوب']])move(field(id,label),moreBody);
    move(E('hhV260SavedBanner'),state);move(E('hhV260Check'),moreBody);
-   move(E('hhV261Quick'),moreBody);move(E('hhV261NumInfo'),moreBody);
+   move(E('hhV261Quick'),moreBody);move(number.querySelector('#hhV261NumInfo'),moreBody);move(docbar.querySelector('#hhV260N4'),moreBody);
    const voucher=make('button','','سند بيت هايل');voucher.type='button';voucher.onclick=()=>w.parent.document.getElementById('bRec').click();moreBody.append(voucher);
    // Hide the redundant type bar only while the invoice is active. It remains available to return from vouchers.
    const od=w.parent.document;if(!od.getElementById('ue-nested')){const st=od.createElement('style');st.id='ue-nested';st.textContent='@media screen{html.dw-desktop-nested .shell:has(#inv.active){grid-template-rows:minmax(0,1fr)!important}html.dw-desktop-nested .shell:has(#inv.active)>.bar{display:none!important}}';od.head.append(st);}
