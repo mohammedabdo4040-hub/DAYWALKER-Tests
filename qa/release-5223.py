@@ -21,6 +21,7 @@ old=palette.splitlines()[1]
 navigation='''  html[data-dw-theme] #controlPanel .dw-tabs, html[data-dw-theme] #hhParityTabs {display:flex!important;align-items:stretch!important;gap:6px!important;padding:8px!important;height:auto!important;min-height:58px!important;flex:0 0 auto!important;margin:0!important;box-sizing:border-box!important;border-bottom:1px solid var(--ui-line,#385c6b)!important;position:relative!important;top:auto!important}
   html[data-dw-theme] #controlPanel .dw-tab, html[data-dw-theme] #hhParityTabs > button {flex:1 1 0!important;min-width:0!important;min-height:40px!important;height:auto!important;padding:8px 5px!important;border:1px solid var(--ui-line,#385c6b)!important;border-radius:8px!important;box-shadow:none!important;font:600 13px/1.5 "Segoe UI",Tahoma,Arial!important;text-align:center!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box!important}
   html[data-dw-theme] #controlPanel .dw-tab.active, html[data-dw-theme] #hhParityTabs > button.active {background:#168489!important;border-color:#249e9e!important;color:#fff!important}
+  html.dw-desktop-nested[data-dw-theme] .shell {grid-template-rows:auto minmax(0,1fr)!important}
   html.dw-desktop-nested[data-dw-theme] .bar {gap:8px!important;padding:8px 12px!important;min-height:58px!important;height:auto!important;box-sizing:border-box!important;flex-wrap:wrap!important}
   html.dw-desktop-nested[data-dw-theme] .bar button {min-height:40px!important;min-width:128px!important;padding:8px 16px!important;border-radius:8px!important;display:inline-flex;align-items:center;justify-content:center;font:600 13px/1.5 "Segoe UI",Tahoma,Arial!important;box-sizing:border-box!important}
   html.dw-desktop-nested[data-dw-theme] .bar button.active {background:#168489!important;border-color:#249e9e!important;color:#fff!important}
@@ -62,7 +63,8 @@ new+='<fieldset class="arc-filter-section"><legend>فترة الإصدار</lege
 new+='<fieldset class="arc-filter-section"><legend>ترتيب النتائج</legend>'+field('dwpArcSortBy')+field('dwpArcSortDirection')+'</fieldset></div>'
 s=s[:a]+new+s[b:]
 rule('#dwpOverlay .dw-archive-modern .arc-filter-fields','display:flex;flex-direction:column;gap:14px;min-width:0')
-replace('#dwpOverlay .dw-archive-modern .arc-field:has(#dwpArcCustomer),#dwpOverlay .dw-archive-modern .arc-field:has(#dwpArcGroup),#dwpOverlay .dw-archive-modern .arc-date-filter{grid-column:1/-1}', '''#dwpOverlay .dw-archive-modern .arc-filter-section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;min-width:0;margin:0;padding:12px;border:1px solid var(--arc-border);border-radius:9px}
+replace('#dwpOverlay .dw-archive-modern .arc-field:has(#dwpArcCustomer),#dwpOverlay .dw-archive-modern .arc-field:has(#dwpArcGroup),#dwpOverlay .dw-archive-modern .arc-date-filter{grid-column:1/-1}', '''#dwpOverlay .dw-archive-modern .arc-filter-section{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;margin:0;padding:10px;border:1px solid var(--arc-border);border-radius:9px}
+#dwpOverlay .dw-archive-modern .arc-filter-section:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}
 #dwpOverlay .dw-archive-modern .arc-filter-section legend{padding:0 6px;font-size:12px;font-weight:600;color:inherit}
 #dwpOverlay .dw-archive-modern .arc-field-wide{grid-column:1/-1}
 #dwpOverlay .dw-archive-modern .arc-field :is(input,select){box-sizing:border-box;min-width:0;max-width:100%;height:40px;line-height:1.5}
