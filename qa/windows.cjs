@@ -8,7 +8,7 @@ const out = path.resolve('artifacts');
 const dist = path.resolve('node_modules/electron/dist');
 const testData = path.resolve('qa-data');
 fs.mkdirSync(out, {recursive:true});
-const report = {started:new Date().toISOString(),platform:process.platform,version:'5.21.5',
+const report = {started:new Date().toISOString(),platform:process.platform,version:require('./candidate.json').version,
   method:'Real Windows Electron, production preload/IPC/SQLite. Synthetic fixture setup through app APIs.',
   comprehensive:false,tests:[],errors:[],console:[],dialogs:[],actions:[],uncovered:[
     'Every editor/archive/customer/product command is not yet covered.',
@@ -203,6 +203,7 @@ async function run(){
   });
   await app.context().tracing.start({screenshots:true,snapshots:true,sources:true});
   await require('./modules.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
+  await require('./storage.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{
   await shot('final');if(page&&!page.isClosed()){await inventory('final').catch(e=>{report.inventoryError=String(e)});await page.evaluate(()=>({status:document.getElementById('dwpBatchStatus')?.textContent,progress:window.DAYWALKER_SMART_V279?.getProgress(),validation:window.DAYWALKER_SMART_V279?.validate()})).then(d=>write('last-app-state.json',d)).catch(()=>{});}

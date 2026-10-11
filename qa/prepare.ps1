@@ -29,3 +29,5 @@ foreach ($entry in $manifest.files.PSObject.Properties) {
   if ($actual -ne $entry.Value) { throw ('Application file hash mismatch: ' + $entry.Name) }
 }
 Write-Host ('Verified DAYWALKER ' + $manifest.version + ': original executable and all active application files match.')
+node qa/apply-candidate.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Candidate verification failed' }

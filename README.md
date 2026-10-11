@@ -1,6 +1,6 @@
 # DAYWALKER — actual Windows QA
 
-This private test branch runs the unmodified DAYWALKER 5.21.5 application on a GitHub-hosted Windows 2022 machine. It uses Playwright's Electron driver, real Chromium rendering, the production preload/IPC, SQLite and Preferences. The complete original application is reconstructed from binary chunks. Its SHA-256 and every application file are verified. The Electron executable must match the original DAYWALKER.exe byte for byte before launch.
+This private test branch tests DAYWALKER on Windows, using the original 5.21.5 baseline and the verified 5.21.6 layout candidate on a GitHub-hosted Windows 2022 machine. It uses Playwright's Electron driver, real Chromium rendering, the production preload/IPC, SQLite and Preferences. The complete original application is reconstructed from binary chunks. Its SHA-256 and every application file are verified. The Electron executable must match the original DAYWALKER.exe byte for byte before launch.
 
 Synthetic fixtures are inserted through the application's data APIs in a separate `DAYWALKER_TEST_DATA` directory. No customer data is included. Controls under test are operated through Playwright UI actions; API fixture setup and API-only assertions are identified in the report. The production generator is not replaced or mocked.
 
@@ -11,3 +11,7 @@ Each run uploads JSON results, screenshots, renderer errors, a Playwright trace,
 ## Honest scope
 
 The first run targets startup, fresh data, fixed Q3 2026 quarter plans, generation, unlocked controls, company changes retaining inputs, new groups, profiles, save/restart persistence and actual PDF rendering. It is an initial regression suite, **not proof that every command has passed**. Inventory entries without an explicit test remain untested. Physical printers, native OS file dialogs, all company editor commands and a broad statistical generator-diversity comparison still require dedicated cases. No test result is claimed before an actual successful run.
+
+## Current candidate
+
+5.21.6 fixes clipped generator amounts at the minimum window width. The baseline files are verified before applying this small layout/version patch, and the resulting files must match recorded SHA-256 values. All three generator scripts are byte-identical to 5.21.5. Baseline run 3 passed 20/21 cases (the failed PDF harness case was subsequently repaired); baseline run 4 passed 49/51 cases. Run 4 found an actual amount-layout defect and a test selector error in the products navigation check. Neither baseline was certified for client handoff. Further backup, restore, authorization and stress cases are being added.

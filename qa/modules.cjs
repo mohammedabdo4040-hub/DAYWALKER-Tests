@@ -53,8 +53,8 @@ module.exports=async function(ctx){
    await route('du');const fr=page.frame({name:'duFrame'});
    await fr.evaluate(async()=>{const rows=await DAYWALKER_REPOSITORY.all('invoices');if(!rows.length)throw Error('No saved long invoice');await loadInvoice(rows[0].invoiceNo);await document.fonts.ready;});
    await page.waitForTimeout(300);
-   const geometry=await fr.evaluate(()=>{const selectors=['#sheet','.d-body','#dStamp','.d-footer','#rows'];return selectors.map(selector=>{const e=document.querySelector(selector);if(!e)return {selector,missing:true};const r=e.getBoundingClientRect();return {selector,text:e.textContent?.slice(0,100),x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom};});});write('durar-many-lines-geometry.json',geometry);
-   const stamp=geometry.find(x=>x.selector==='#dStamp'),body=geometry.find(x=>x.selector==='.d-body');assert.ok(stamp&&!stamp.missing&&stamp.height>0,'Stamp rendered');if(body&&!body.missing)assert.ok(stamp.y>=body.bottom-1,'Stamp must not overlap the invoice body: '+JSON.stringify({stamp,body}));
+   const geometry=await fr.evaluate(()=>{const selectors=['#sheet','#dPhase5Body','#dStamp','.d-footer','#rows'];return selectors.map(selector=>{const e=document.querySelector(selector);if(!e)return {selector,missing:true};const r=e.getBoundingClientRect();return {selector,text:e.textContent?.slice(0,100),x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom};});});write('durar-many-lines-geometry.json',geometry);
+   const stamp=geometry.find(x=>x.selector==='#dStamp'),body=geometry.find(x=>x.selector==='#dPhase5Body');assert.ok(stamp&&!stamp.missing&&stamp.height>0,'Stamp rendered');if(body&&!body.missing)assert.ok(stamp.y>=body.bottom-1,'Stamp must not overlap the invoice body: '+JSON.stringify({stamp,body}));
    const n=await app.evaluate(()=>globalThis.__qaPrints.length);await frameClick(fr,'#pvPrint');return {geometry,pdfs:await printedSince(n)};
  });
  await test('27-hail-generation-save','UI',async()=>{
@@ -67,7 +67,7 @@ module.exports=async function(ctx){
    await page.waitForFunction(()=>!document.getElementById('dwPcPrint').disabled,null,{timeout:45000});
    const all=await app.evaluate(()=>globalThis.__qaPrints);await click('#dwPcClose');return all.slice(n);
  });
- const routes=[['dash',null],['kh','#khFrame'],['du','#duFrame'],['hail','#hailFrame'],['vo','#voFrame'],['products','#dwDataWorkspace'],['customers','#dwDataWorkspace'],['quarters',null],['archive',null],['statements','#dwStPreviewArea'],['integrity',null],['backup',null],['recycle','#dwRecycleOverlay'],['designer','#dwDesignerShell'],['about','#dwAboutOverlay'],['flags','#dwFlagsOverlay'],['companies','#dwciModal'],['print-center','#dwPrintCenter']];
+ const routes=[['dash',null],['kh','#khFrame'],['du','#duFrame'],['hail','#hailFrame'],['vo','#voFrame'],['products','#dwProductMasterWorkspace'],['customers','#dwDataWorkspace'],['quarters',null],['archive',null],['statements','#dwStPreviewArea'],['integrity',null],['backup',null],['recycle','#dwRecycleOverlay'],['designer','#dwDesignerShell'],['about','#dwAboutOverlay'],['flags','#dwFlagsOverlay'],['companies','#dwciModal'],['print-center','#dwPrintCenter']];
  for(const [id,selector]of routes){await test('route-'+id,'UI navigation and command inventory; not all child commands',async()=>{
     await closeVisible();await route(id);if(selector)await page.locator(selector).waitFor({state:'visible',timeout:10000});
     const state=await page.evaluate(()=>({module:DAYWALKER.router.current(),surface:DAYWALKER.ui?.current?.(),title:document.title}));
