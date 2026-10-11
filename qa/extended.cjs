@@ -62,7 +62,7 @@ module.exports=async function({page,app,test,click,fill,write,out,report}){
  await test('98-discounted-invoices-production-pdf','UI print after fractional discount; actual company PDFs',async()=>{
   const n=await app.evaluate(()=>globalThis.__qaPrints.length);
   for(const [c,route,name,button]of [['binkhamash','kh','khFrame','#pvPrint'],['dorar','du','duFrame','#pvPrint'],['hail','hail','inv','#hhV260Print']]){
-   const {f,inv}=await load(c,route,name);assert.equal(Number(inv.discount??inv.disc),12.35);const before=await app.evaluate(()=>globalThis.__qaPrints.length);await action(f,button);await page.waitForTimeout(100);
+   const {f,inv}=await load(c,route,name);assert.equal(Number(inv.discount??inv.disc),12.35);if(c==='hail'){const stamp=await f.evaluate(()=>({loaded:document.getElementById('fDate').dataset.issuedAt,qr:invoiceIssueAt(document.getElementById('fDate').value,document.getElementById('fDate').dataset.issuedAt)}));assert.equal(stamp.loaded,inv.issuedAt);assert.equal(stamp.qr,inv.issuedAt);}const before=await app.evaluate(()=>globalThis.__qaPrints.length);await action(f,button);await page.waitForTimeout(100);
    for(let i=0;i<120;i++){if(await app.evaluate(()=>globalThis.__qaPrints.length)>before)break;await page.waitForTimeout(250);}assert.ok(await app.evaluate(()=>globalThis.__qaPrints.length)>before,'Discount PDF generated');
   }
   const files=(await app.evaluate(()=>globalThis.__qaPrints)).slice(n),folder=path.join(out,'discount-pdfs');fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'printed-documents.json'),JSON.stringify(files,null,2));fs.writeFileSync(path.join(folder,'verified-full-backup.json'),JSON.stringify(await page.evaluate(()=>DAYWALKER_PRO.collectBackup())));

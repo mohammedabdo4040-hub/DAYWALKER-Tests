@@ -10,6 +10,7 @@ for(const change of c.replacements||[]){if(patched.split(change.old).length!==2)
 patched=require('./patch-money-words.cjs')(patched);
 patched=require('./patch-clear.cjs')(patched);
 patched=require('./patch-portable.cjs')(patched);
+patched=require('./patch-hail-time.cjs')(patched);
 const index=patched.replaceAll('5.21.5','5.21.6').replace('</head>','<style id="dw-qa-layout-5216">'+c.css+'</style>\n</head>');
 const nextPkg=pkg.replace('"version": "5.21.5"','"version": "5.21.6"');
 if(hash(index)!==c.candidateIndexSha256||hash(nextPkg)!==c.candidatePackageSha256)throw Error('Candidate output hash mismatch');

@@ -28,6 +28,11 @@ jobs:
         run: ./qa/prepare.ps1
       - name: Exercise application on Windows
         run: npm test
+      - name: Verify actual PDF QR values against saved invoices
+        run: |
+          python -m pip install pymupdf==1.26.7 zxing-cpp==2.3.0 Pillow==11.3.0
+          python qa/pdf-audit.py artifacts
+          python qa/pdf-audit.py artifacts/discount-pdfs
       - name: Upload evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4
