@@ -24,7 +24,8 @@
     try{emit('state',{hasFocus:document.hasFocus(),active:document.activeElement?.id,visibility:document.visibilityState,maxDelay,screen:{x:window.screenX,y:window.screenY,outerWidth,outerHeight,innerWidth,innerHeight,dpr:devicePixelRatio},controls:Object.fromEntries(selectors.map(s=>[s,describe(document.querySelector(s))])),company:window.DAYWALKER_SMART_PROFILES?.snapshot()?.company,progress:window.DAYWALKER_SMART_V279?.getProgress(),resultCount:window.DAYWALKER_SMART_V279?.getResult()?.invoices?.length||0,status:document.getElementById('dwpBatchStatus')?.textContent,modals:[...document.querySelectorAll('dialog[open],.sv4-overlay.open,.sv4-drawer-wrap.open,.sv4-products-modal.open,.sv4-profiles-modal.open')].map(e=>({id:e.id,class:e.className})),ready:!!window.__dwFocusFixtureReady});}catch(e){emit('observer-error',{message:e.message});}
   },1000);
   try {
-    for(let n=0;!window.DAYWALKER_QUARTERS||!window.DAYWALKER_SHARED_CUSTOMERS||!window.DAYWALKER_SMART_V279;n++){if(n>60)throw Error('Fixture API startup timeout');await sleep(500);}
+    for(let n=0;!window.DAYWALKER_QUARTERS||!window.DAYWALKER_SHARED_CUSTOMERS||!window.DAYWALKER_SMART_V279||!window.DAYWALKER_USERS?.active()?.role;n++){if(n>60)throw Error('Fixture API startup timeout');await sleep(500);}
+    if(DAYWALKER_USERS.active().role!=='owner')throw Error('Isolated first-use fixture must start as owner');
     const cs=['binkhamash','dorar','hail'];
     if(!localStorage.getItem('qa-focus-fixture')){
       for(const [i,c] of cs.entries())await DAYWALKER_QUARTERS.configure(c,'2026-07-01',2000,20000+i*30000);
