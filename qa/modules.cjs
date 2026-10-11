@@ -82,6 +82,7 @@ module.exports=async function(ctx){
    await waitCondition(page,async()=>(await DAYWALKER.data.customers('binkhamash').all()).some(x=>x.name==='WINDOWS UI CUSTOMER'));
    await fill('#dwdbSearch','WINDOWS UI CUSTOMER');await page.waitForTimeout(250);assert.ok((await page.locator('#dwdbBody').innerText()).includes('WINDOWS UI CUSTOMER'));
    await click('#dwdbBody .dwdb-edit');await fill('#dwceName','WINDOWS UI CUSTOMER EDITED');await click('#dwceSave');
+   await waitCondition(page,async()=>{for(const c of ['binkhamash','dorar','hail']){const a=(await DAYWALKER.data.customers(c).all()).filter(x=>x.vat==='310000000000023');if(a.length!==1||a[0].name!=='WINDOWS UI CUSTOMER EDITED')return false;}return true;});
    const rows=await page.evaluate(async()=>{let r={};for(const c of ['binkhamash','dorar','hail'])r[c]=(await DAYWALKER.data.customers(c).all()).filter(x=>x.vat==='310000000000023').map(x=>x.name);return r;});
    for(const a of Object.values(rows))assert.deepEqual(a,['WINDOWS UI CUSTOMER EDITED']);return rows;
  });

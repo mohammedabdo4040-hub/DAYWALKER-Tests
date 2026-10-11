@@ -8,6 +8,9 @@ for folder in [results,results/'discount-pdfs']:
  audit=json.loads((folder/'pdf-audit.json').read_text())
  assert audit and any(x.get('checks')for x in audit),'Independent PDF audit is required'
  assert all(c.get('qrMatchesSavedInvoice')is True for x in audit for c in x.get('checks',[]))
+if identity.get('extraFiles'):
+ updated=json.loads((results/'print-update/print-pdf-audit.json').read_text())
+ assert len(updated)==3 and all(x['orderMatches'] for x in updated),'Grouped PDF audit required'
 version=report['version']
 base=Path('runtime-app/DAYWALKER Desktop');candidate=Path('candidate-'+version)
 if not candidate.exists():candidate=Path('candidate-app')

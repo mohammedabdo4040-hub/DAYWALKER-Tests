@@ -1,6 +1,6 @@
 # DAYWALKER — actual Windows QA
 
-This private test branch tests DAYWALKER on Windows, using the original 5.21.5 baseline and the verified 5.21.6 layout candidate on a GitHub-hosted Windows 2022 machine. It uses Playwright's Electron driver, real Chromium rendering, the production preload/IPC, SQLite and Preferences. The complete original application is reconstructed from binary chunks. Its SHA-256 and every application file are verified. The Electron executable must match the original DAYWALKER.exe byte for byte before launch.
+This private test branch tests DAYWALKER on Windows, using the original 5.21.5 baseline and the verified 5.21.7 printing candidate on a GitHub-hosted Windows 2022 machine. It uses Playwright's Electron driver, real Chromium rendering, the production preload/IPC, SQLite and Preferences. The complete original application is reconstructed from binary chunks. Its SHA-256 and every application file are verified. The Electron executable must match the original DAYWALKER.exe byte for byte before launch.
 
 Synthetic fixtures are inserted through the application's data APIs in a separate `DAYWALKER_TEST_DATA` directory. No customer data is included. Controls under test are operated through Playwright UI actions; API fixture setup and API-only assertions are identified in the report. The production generator is not replaced or mocked.
 
@@ -27,3 +27,14 @@ Run 18 completed 119 operational cases, but independent PDF analysis then caught
 - Independent Windows PDF recheck [38123645043](https://github.com/mohammedabdo4040-hub/DAYWALKER-Tests/actions/runs/38123645043): success, using the exact original artifacts after checking candidate identity and operational results. 12 production PDFs / 29 pages / 12 invoice QR codes match saved totals, VAT and issue times.
 - The UTF-8 reader is fixed. The separate evidence workflow allows rechecking unchanged output without rerunning the application. Update `qa/recheck-pdfs.json` with the intended source run, artifact and exact candidate hash before using it on another run. Documentation/report-only changes do not trigger the full desktop suite; workflow changes can be exercised through `workflow_dispatch`.
 - Seven application defects are documented in the illustrated report; generator worker and client are unchanged, and the controller differs only in the full-clear handler. No claim of every command, physical printer or machine configuration being certified.
+
+
+### Printing update 5.21.7
+
+The shared archive printing path preserves generation-group order for invoices and linked vouchers, including successive groups from the same company. A secure in-app dialog provides an actual PDF preview, installed-printer selection, standard/custom paper sizes, orientation, margins, scale, ranges, color, copies, collate and duplex. Combined PDF export preserves the same order. Printer options remain subject to the installed driver.
+
+The Windows suite adds interleaved four-group fixtures, actual print-dialog operation and independent output checks. The PDF audit checks every resized page for searchable text, dimensions, voucher numbers and invoice QR order against stored records. Native save dialogs are substituted only to select synthetic output paths automatically; no paper is sent to a physical printer.
+
+Run 20 exposed frame reloads while changing paper size, rasterized grayscale text and a generic scale-validation error; these were fixed before approval. Async database conditions now use awaited polling, since the automation library treated a returned Promise as truthy before resolving its boolean value. This correction does not change product-deletion application code.
+
+The generator worker/client remain identical; compared with 5.21.6, only archive printing changed inside the shared generator controller.
