@@ -31,6 +31,7 @@ for folder in [root,extra,root/'print-update']:
   if folder==root/'print-update':title=('سندات' if record.get('kind')=='voucher' else 'فواتير')+' مجموعات الشركات — إعدادات الطباعة' 
   if folder==root/'print-update':filename=f'{index:02d}-'+job['path'].replace('\\','/').rsplit('/',1)[-1]
   document_titles[str(folder/filename)]=title
+document_titles[str(root/'print-update/original-preview.pdf')]='معاينة الفواتير المجمعة — المقاس الأصلي'
 for n,f in enumerate(sorted(root.glob('*.pdf'))+sorted(extra.glob('*.pdf'))+sorted((root/'print-update').glob('*.pdf')),1):
  doc=fitz.open(f)
  for i,page in enumerate(doc,1):

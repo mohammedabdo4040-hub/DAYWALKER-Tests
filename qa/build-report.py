@@ -101,7 +101,7 @@ for i,t in enumerate(r['tests'],1):
   parts.append('<h3>النتيجة المسجلة</h3><pre>'+E(text)+'</pre>')
  parts.append('</section>')
 figure_map=json.loads((root/'pdf-figure-map.json').read_text())if(root/'pdf-figure-map.json').exists()else{}
-for p in sorted((root/'report-figures').glob('*.png'))if(root/'report-figures').exists()else[]:
+for p in sorted((root/'report-figures').glob('*.png'),key=lambda p:tuple(map(int,re.findall(r'\d+',p.stem))))if(root/'report-figures').exists()else[]:
  parts.append(f'<section class="case"><h2>دليل الطباعة — {E(figure_map.get(p.stem,{}).get('title',p.stem))}</h2><figure><img src="{picture(p)}"><figcaption>صورة مرسومة من ملف PDF الناتج عن تشغيل Windows.</figcaption></figure></section>')
 parts.append('</main></html>');output=dest/'DAYWALKER_Windows_QA_AR.html';output.write_text(''.join(parts),encoding='utf-8')
 for name in ['results.json','identity.json','pdf-audit.json','printed-documents.json']:
