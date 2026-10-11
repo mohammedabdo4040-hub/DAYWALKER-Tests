@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-module.exports=async function({page,test,click,fill,write,out,report}){
+module.exports=async function({page,app,test,click,fill,write,out,report}){
  const companies=['binkhamash','dorar','hail'];
  const money=n=>Math.round((Number(n)+Number.EPSILON)*100)/100;
  async function input(f,s,v){await f.locator(s).fill(String(v));await f.locator(s).press('Tab');report.actions.push({type:'fill',frame:f.name(),selector:s,value:String(v)});}
@@ -9,7 +9,7 @@ module.exports=async function({page,test,click,fill,write,out,report}){
  async function linked(c,inv){await page.waitForFunction(async({c,no,total})=>(await DAYWALKER_PRO.collectBackup()).vouchers[c].some(v=>String(v._daywalkerLink?.invoiceNo)===String(no)&&Math.abs(Number(v.amountNum)-total)<.01),{c,no:inv.invoiceNo,total:inv.total});}
  async function load(c,route,name){await click('[data-sb="'+route+'"]');const f=page.frames().find(x=>x.name()===name);const inv=await page.evaluate(async c=>(await DAYWALKER.data.invoices(c).all())[0],c);assert.ok(inv);await f.evaluate(no=>loadInvoice(String(no)),inv.invoiceNo);return {f,inv};}
  await test('90-hail-edit-issued-invoice-linked-voucher','UI quantity/save and persisted invoice/voucher',async()=>{
-  const {f,inv}=await load('hail','hail','inv');const selector='[data-item-row="0"] input[aria-label="الكمية"]',old=Number(await f.locator(selector).inputValue());await input(f,selector,old+1);await action(f,'#hhV260Save');
+  const {f,inv}=await load('hail','hail','inv');const selector='#itemsEditor .hh-v260-line input:nth-of-type(2) >> nth=0',old=Number(await f.locator(selector).inputValue());await input(f,selector,old+1);await action(f,'#hhV260Save');
   await page.waitForFunction(async({no,q})=>(await DAYWALKER.data.invoices('hail').all()).find(x=>String(x.invoiceNo)===String(no))?.rows[0].q===q,{no:inv.invoiceNo,q:old+1});
   const x=await saved('hail',inv.invoiceNo),net=money(x.rows.reduce((a,r)=>a+Number(r.q)*Number(r.p),0));assert.equal(x.subtotal,net);assert.equal(x.total,money(net+money(net*.15)));assert.equal(x.invoiceNo,inv.invoiceNo);assert.equal(x.date,inv.date);await linked('hail',x);return {invoiceNo:x.invoiceNo,before:inv.total,after:x.total,linked:true};
  });
@@ -26,7 +26,7 @@ module.exports=async function({page,test,click,fill,write,out,report}){
   });
  }
  await test('93-hail-new-add-delete-lines','UI Hail new invoice and row commands',async()=>{
-  await click('[data-sb="hail"]');const f=page.frames().find(x=>x.name()==='inv');await action(f,'#hhV260New');const n=await f.locator('[data-item-row]').count();await action(f,'#hhV260Add1');await action(f,'#hhV260Add5');assert.equal(await f.locator('[data-item-row]').count(),n+6);await action(f,'[data-item-row="0"] .ed-del');assert.equal(await f.locator('[data-item-row]').count(),n+5);await action(f,'[data-item-row="0"] .ed-add');assert.equal(await f.locator('[data-item-row]').count(),n+6);await action(f,'#hhV260New');return {initial:n,addDeleteInsert:true};
+  await click('[data-sb="hail"]');const f=page.frames().find(x=>x.name()==='inv');await action(f,'#hhV260New');const n=await f.locator('#itemsEditor .hh-v260-line').count();await action(f,'#hhV260Add1');await action(f,'#hhV260Add5');assert.equal(await f.locator('#itemsEditor .hh-v260-line').count(),n+6);await action(f,'#itemsEditor .hh-v260-line .del >> nth=0');assert.equal(await f.locator('#itemsEditor .hh-v260-line').count(),n+5);await action(f,'#hhV260Add1');assert.equal(await f.locator('#itemsEditor .hh-v260-line').count(),n+6);await action(f,'#hhV260New');return {initial:n,addDelete:true};
  });
  for(const [kind,collect,method,button]of [['products','collectProducts','importProducts','#dwProductsImport'],['customers','collectCustomers','importCustomers','#dwCustomersImport'],['archive','collectArchive','importArchive','#dwArchiveImport']]){
   await test('94-'+kind+'-duplicate-import','UI JSON import twice; no duplicated business identities',async()=>{
@@ -46,6 +46,15 @@ module.exports=async function({page,test,click,fill,write,out,report}){
   const rows=await page.evaluate(async()=>{const out=[];for(const c of ['binkhamash','dorar','hail']){const before=await DAYWALKER.data.settings(c).get('quarterlyNumberingV1'),base=await DAYWALKER_QUARTERS.plan(c,'2026-07-01'),plans=[];for(const date of ['2026-10-01','2027-01-01','2027-04-01','2027-10-01','2028-01-01'])plans.push(await DAYWALKER_QUARTERS.plan(c,date));let error;try{await DAYWALKER_QUARTERS.configure(c,'2027-01-01',17,900000)}catch(e){error=e.message}out.push({c,base,plans,error,storedUnchanged:JSON.stringify(before)===JSON.stringify(await DAYWALKER.data.settings(c).get('quarterlyNumberingV1'))});}return out;});
   for(const row of rows){assert.ok(row.error);assert.equal(row.storedUnchanged,true);const capacity=row.base.ranges[0].end-row.base.ranges[0].start+1;for(const p of row.plans){const [year,q]=p.id.split('-Q').map(Number),offset=(year-2026)*4+q-3;assert.equal(p.sourceQuarter,'2026-Q3');assert.equal(p.automatic,true);assert.equal(p.expected,row.base.expected);assert.equal(p.ranges[0].start,row.base.ranges[0].start+offset*capacity);assert.equal(p.ranges[0].end,p.ranges[0].start+capacity-1);}}
   write('future-quarter-derivation.json',rows);return rows.map(r=>({company:r.c,anchor:r.base.id,futurePlans:r.plans.map(p=>({id:p.id,ranges:p.ranges})),storedUnchanged:r.storedUnchanged}));
+ });
+ await test('98-discounted-invoices-production-pdf','UI print after fractional discount; actual company PDFs',async()=>{
+  const n=await app.evaluate(()=>globalThis.__qaPrints.length);
+  for(const [c,route,name,button]of [['binkhamash','kh','khFrame','#pvPrint'],['dorar','du','duFrame','#pvPrint'],['hail','hail','inv','#hhV260Print']]){
+   const {f,inv}=await load(c,route,name);assert.equal(Number(inv.discount??inv.disc),12.35);const before=await app.evaluate(()=>globalThis.__qaPrints.length);await action(f,button);await page.waitForTimeout(100);
+   for(let i=0;i<120;i++){if(await app.evaluate(()=>globalThis.__qaPrints.length)>before)break;await page.waitForTimeout(250);}assert.ok(await app.evaluate(()=>globalThis.__qaPrints.length)>before,'Discount PDF generated');
+  }
+  const files=(await app.evaluate(()=>globalThis.__qaPrints)).slice(n),folder=path.join(out,'discount-pdfs');fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'printed-documents.json'),JSON.stringify(files,null,2));fs.writeFileSync(path.join(folder,'verified-full-backup.json'),JSON.stringify(await page.evaluate(()=>DAYWALKER_PRO.collectBackup())));
+  let i=0;for(const x of files){const prefix=String(++i).padStart(2,'0')+'-';fs.copyFileSync(x.path,path.join(folder,prefix+path.basename(x.path)));fs.copyFileSync(x.htmlPath,path.join(folder,prefix+path.basename(x.htmlPath)));}return {files:files.map(x=>({path:x.path,records:x.records})),discount:12.35};
  });
  await test('97-extended-integrity-diagnostics','production diagnostics after edits and repeated imports',async()=>{const x=await page.evaluate(()=>DAYWALKER_PRO.diagnostics());write('extended-diagnostics.json',x);assert.deepEqual(x.issues,[]);assert.deepEqual(report.errors,[]);return x;});
 };
