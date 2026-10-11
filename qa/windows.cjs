@@ -212,6 +212,7 @@ async function run(){
   await require('./storage.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
   await require('./deep.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
   await require('./editors.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
+  await require('./extended.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{
   await shot('final');if(page&&!page.isClosed()){await inventory('final').catch(e=>{report.inventoryError=String(e)});await page.evaluate(()=>({status:document.getElementById('dwpBatchStatus')?.textContent,progress:window.DAYWALKER_SMART_V279?.getProgress(),validation:window.DAYWALKER_SMART_V279?.validate()})).then(d=>write('last-app-state.json',d)).catch(()=>{});}
