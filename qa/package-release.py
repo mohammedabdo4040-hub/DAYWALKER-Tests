@@ -4,6 +4,10 @@ from pathlib import Path
 results=Path(sys.argv[1]);dest=Path(sys.argv[2]);dest.mkdir(parents=True,exist_ok=True)
 report=json.loads((results/'results.json').read_text());identity=json.loads((results/'identity.json').read_text(encoding='utf-8-sig'))
 assert report['failed']==0 and not report.get('fatal'),'Do not package a failed candidate as a passed release'
+for folder in [results,results/'discount-pdfs']:
+ audit=json.loads((folder/'pdf-audit.json').read_text())
+ assert audit and any(x.get('checks')for x in audit),'Independent PDF audit is required'
+ assert all(c.get('qrMatchesSavedInvoice')is True for x in audit for c in x.get('checks',[]))
 base=Path('runtime-app/DAYWALKER Desktop');candidate=Path('candidate-app')
 assert hashlib.sha256((candidate/'index.html').read_bytes()).hexdigest()==identity['candidateIndexSha256']
 assert hashlib.sha256((candidate/'package.json').read_bytes()).hexdigest()==identity['candidatePackageSha256']
