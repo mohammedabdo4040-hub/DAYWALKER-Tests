@@ -79,6 +79,8 @@ def probe(label):
     current=state()['controls']['#dwpCustomerSelect'];options=current.get('options',[])
     desired=options[-1]['value'] if current['value']!=options[-1]['value'] else options[1]['value']
     click('#dwpCustomerSelect');time.sleep(.6);shot(label+'-customer-popup')
+    native_popups=[w for w in windows() if w['hwnd']!=main_hwnd and w['class']=='Chrome_WidgetWin_1' and not w['title']]
+    check(label+'-customer-popup-opens-by-mouse',bool(native_popups),{'nativePopups':native_popups,'state':state()})
     if desired==options[-1]['value']:key('end')
     else:key('home');key('down')
     key('enter');time.sleep(1.2)
@@ -117,6 +119,10 @@ def run():
     report['displayChangeResult']=win32api.ChangeDisplaySettings(mode,0);time.sleep(1)
     index=APP/'index.html';original=index.read_bytes();report['baselineIndexSHA256']=hashlib.sha256(original).hexdigest()
     expected=json.loads((ROOT/'qa/candidate.json').read_text())['candidateIndexSha256']
+    repair_file=OUT/'focus-repair-identity.json'
+    if repair_file.exists():
+        report['repair']=json.loads(repair_file.read_text())
+        expected=report['repair']['files']['index.html']['after']
     if report['baselineIndexSHA256']!=expected:raise RuntimeError('Unexpected production baseline')
     observer=(ROOT/'qa/focus-observer.js').read_text(encoding='utf-8')
     index.write_bytes(original+b'\n<script id="qa-passive-focus-observer">\n'+observer.encode()+b'\n</script>')

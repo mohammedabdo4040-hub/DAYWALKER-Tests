@@ -24,6 +24,8 @@ jobs:
         run: ./qa/prepare.ps1
       - name: Install Windows mouse, keyboard, screen capture dependencies
         run: python -m pip install pyautogui==0.9.54 Pillow==11.3.0 pywin32==311 imageio-ffmpeg==0.6.0
+      - name: Apply narrowly scoped dialog focus repair for comparison
+        run: node qa/focus-repair.cjs
       - name: Diagnose using native Windows input without Playwright or DevTools
         run: python qa/native-focus.py
       - name: Upload screenshots, screen recording and event evidence
