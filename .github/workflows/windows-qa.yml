@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: daywalker-windows-qa
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   desktop:
     runs-on: windows-2022
