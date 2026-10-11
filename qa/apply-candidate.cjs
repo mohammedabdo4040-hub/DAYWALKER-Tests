@@ -8,10 +8,12 @@ if(hash(original)!==c.originalIndexSha256||hash(pkg)!==c.originalPackageSha256)t
 let patched=original;
 for(const change of c.replacements||[]){if(patched.split(change.old).length!==2)throw Error('Candidate patch anchor mismatch');patched=patched.replace(change.old,change.new);}
 patched=require('./patch-money-words.cjs')(patched);
+patched=require('./patch-clear.cjs')(patched);
 const index=patched.replaceAll('5.21.5','5.21.6').replace('</head>','<style id="dw-qa-layout-5216">'+c.css+'</style>\n</head>');
 const nextPkg=pkg.replace('"version": "5.21.5"','"version": "5.21.6"');
 if(hash(index)!==c.candidateIndexSha256||hash(nextPkg)!==c.candidatePackageSha256)throw Error('Candidate output hash mismatch');
 for(const [id,expected]of Object.entries(c.generatorScriptsUnchanged)){const match=index.match(new RegExp('<script[^>]*id="'+id+'"[^>]*>([\\s\\S]*?)</script>'));if(!match||hash(match[1])!==expected)throw Error('Generator identity mismatch: '+id);}
+if(hash(index.match(/<script[^>]*id="daywalker-pro"[^>]*>([\s\S]*?)<\/script>/)[1])!==c.daywalkerProChange.candidateSha256)throw Error('Unexpected application controller change');
 fs.writeFileSync(path.join(root,'index.html'),index);fs.writeFileSync(path.join(root,'package.json'),nextPkg);
-const identity=JSON.parse(fs.readFileSync('artifacts/identity.json','utf8').replace(/^\uFEFF/,''));identity.baselineVersion=identity.version;identity.version=c.version;identity.candidateIndexSha256=hash(index);identity.candidatePackageSha256=hash(nextPkg);identity.generatorScriptsUnchanged=c.generatorScriptsUnchanged;fs.writeFileSync('artifacts/identity.json',JSON.stringify(identity,null,2));
+const identity=JSON.parse(fs.readFileSync('artifacts/identity.json','utf8').replace(/^\uFEFF/,''));identity.baselineVersion=identity.version;identity.version=c.version;identity.candidateIndexSha256=hash(index);identity.candidatePackageSha256=hash(nextPkg);identity.generatorScriptsUnchanged=c.generatorScriptsUnchanged;identity.daywalkerProChange=c.daywalkerProChange;fs.writeFileSync('artifacts/identity.json',JSON.stringify(identity,null,2));
 console.log('Candidate '+c.version+' verified; generator algorithms unchanged.');

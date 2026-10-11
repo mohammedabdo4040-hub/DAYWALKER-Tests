@@ -1,0 +1,33 @@
+    $("dwpClearAll").onclick = async function () {
+      window.DAYWALKER_USERS?.assert('backupRestore');
+      window.DAYWALKER_USERS?.assert('delete');
+      if (await DAYWALKER_DIALOGS.input("للمسح الكامل اكتب DELETE") !== "DELETE") return;
+      if (!confirm("سيتم إنشاء نسخة أمان ثم مسح كل بيانات التشغيل. هل تريد المتابعة؟")) return;
+      this.disabled = true;
+      try {
+        var before = await exportBackup("daywalker-safety-before-clear");
+        var empty = JSON.parse(JSON.stringify(before));
+        for (var c of Object.keys(C)) {
+          empty.companies[c] = {products: [], customers: [], invoices: [], settings: []};
+          empty.vouchers[c] = [];
+          if (empty.rawVoucherStorage) empty.rawVoucherStorage[c] = '[]';
+        }
+        empty.pro.profiles = '{}'; empty.pro.groups = '[]';
+        empty.pro.productMaster = '[]'; empty.pro.customerMembership = '{}';
+        empty.pro.productCodeCounter = '0'; empty.pro.saveCount = '0';
+        Object.assign(empty.localSettings, {
+          DW_SHARED_PRODUCT_MASTER_V1: '[]', DW_SHARED_CUSTOMER_MEMBERSHIP_V1: '{}',
+          DW_PRODUCT_CODE_COUNTER_V1: '0', DWV_PRO_BATCH_PROFILES_V1: '{}', DWV_PRO_BATCH_LAST_V1: '{}'
+        });
+        // Full clear is an explicit replacement of invoices AND quarter plans.
+        // Reuse the validated transaction/rollback path; never weaken write guards.
+        await applyBackupSafely(empty);
+        localStorage.removeItem(DW_BATCH_LAST_KEY);
+        SB.profileReady = false; SB.selected.clear(); SB.activeProfile = '';
+        audit('clear-all', {}); ARC.loaded = false;
+        renderGroups(); renderProfiles(); refreshDashboard();
+        proToast('تم مسح بيانات التشغيل', 'تم حفظ نسخة أمان والتحقق من خلو الفواتير والسندات وخطط الأرباع.', false);
+      } catch (e) {
+        proToast('تعذر المسح', e.message || String(e), true);
+      } finally { this.disabled = false; }
+    };

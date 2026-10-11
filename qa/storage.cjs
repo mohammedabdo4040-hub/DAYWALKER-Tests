@@ -48,6 +48,7 @@ module.exports=async function(ctx){
    assert.ok(backupPath&&original,'Verified backup is required');await route('backup');
    const beforeWrongPhrase=business(await backup());await click('#dwpClearAll');await fill('#dwInputValue','NOT DELETE');await click('#dwInputDialog button[value="ok"]');assert.deepEqual(business(await backup()),beforeWrongPhrase,'Wrong confirmation phrase does not clear data');
    await click('#dwpClearAll');await fill('#dwInputValue','DELETE');await click('#dwInputDialog button[value="ok"]');
+   await page.waitForFunction(()=>!document.getElementById('dwpClearAll').disabled,null,{timeout:30000});
    await page.waitForFunction(async()=>{const b=await DAYWALKER_PRO.collectBackup();for(const c of ['binkhamash','dorar','hail'])if(b.companies[c].invoices.length||b.vouchers[c].length)return false;return true;},null,{timeout:30000});
    const cleared=await backup();for(const c of Object.keys(cleared.companies)){assert.equal(cleared.companies[c].invoices.length,0);assert.equal(cleared.vouchers[c].length,0);}
    await fileInput('#dwpRestoreBtn','#dwpRestoreFile',backupPath);
