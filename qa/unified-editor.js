@@ -8,7 +8,7 @@ function install(frame){
  pending.add(d);let attempts=0;
  function mount(){
   const hail=!!d.getElementById('fDate');
-  if(hail&&(!d.getElementById('hhV262SearchWrap')||!w.DAYWALKER_HAIL_INVOICE_API?.collect||!d.getElementById('hhV260Add1'))){if(++attempts<120)w.setTimeout(mount,100);else console.error('Unified invoice editor readiness timed out');return;}
+  if(hail&&(!d.getElementById('hhV262SearchWrap')||!w.DAYWALKER_HAIL_INVOICE_API?.collect||!d.getElementById('hhV260Add1')||!d.getElementById('hhPane_backup'))){if(++attempts<120)w.setTimeout(mount,100);else console.error('Unified invoice editor readiness timed out');return;}
   const E=id=>d.getElementById(id),Q=s=>d.querySelector(s),make=(tag,cls,text)=>{const e=d.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
   const pane=Q(hail?'.hh-parity-pane[data-hh-pane="invoice"]':'.dw-panel[data-panel="invoice"]');if(!pane)return;
   const host=hail?Q('.app>.panel'):E('controlPanel');host.classList.add('dw-unified-host');pane.classList.add('dw-unified-invoice');
@@ -17,13 +17,19 @@ function install(frame){
   function move(node,to){if(node)to.append(node);return node;}
   function field(id,label){const el=E(id);if(!el)return null;const f=el.closest('.field-ui')||el.closest('.grid2>div')||el.parentElement;f.classList.add('ue-field');const l=f.querySelector('label');if(l)l.textContent=label;return f;}
   const scroll=make('div','ue-scroll');const data=section('بيانات الفاتورة','ue-data'),grid=make('div','ue-grid');data.append(grid);
-  const state=make('div','ue-state');move(E(hail?'hhV260Docbar':E('ph4Docbar')?'ph4Docbar':'du5Docbar'),state);scroll.append(state,data);
+  const state=make('div','ue-state');const docbar=E(hail?'hhV260Docbar':E('ph4Docbar')?'ph4Docbar':'du5Docbar');move(docbar,state);scroll.append(state,data);
   const date=field(hail?'fDate':'qDate','تاريخ الإصدار'),number=field(hail?'fNo':'qInvNo','رقم الفاتورة');move(date,grid);move(number,grid);
   const [customerExtra,customerBody]=details('بيانات العميل الإضافية');
   const [more,moreBody]=details('خيارات الفاتورة وفحص البيانات');
   if(hail){
-   const chooser=E('hhCustomerChooser'),row=make('div','ue-field ue-wide'),label=make('label','','العميل'),wrap=make('div','ue-customer-row');label.htmlFor=chooser.id;row.append(label,wrap);move(chooser,wrap);move(E('hhSaveCurrentCustomer'),wrap);grid.append(row);
-   for(const [id,label] of [['fCust','اسم العميل'],['fVat','الرقم الضريبي'],['fAddr','عنوان العميل']])move(field(id,label),customerBody);
+   const chooser=E('hhCustomerChooser'),customer=E('fCust'),row=make('div','ue-field ue-wide'),label=make('label','','العميل'),wrap=make('div','ue-customer-row');label.htmlFor=customer.id;row.append(label,wrap);move(customer,wrap);grid.append(row);
+   const list=make('datalist');list.id='ueCustomerList';row.append(list);customer.setAttribute('list',list.id);customer.placeholder='ابحث باسم العميل أو الرقم الضريبي';customer.autocomplete='off';
+   const refreshCustomers=()=>{list.replaceChildren();for(const option of chooser.options){if(!option.value)continue;const name=option.textContent.split(' — ')[0].trim(),o=make('option');o.value=name;o.label=option.textContent;o.dataset.customerId=option.value;list.append(o);}};
+   customer.addEventListener('focus',refreshCustomers);refreshCustomers();
+   customer.addEventListener('change',()=>{const match=[...list.options].find(o=>o.value===customer.value.trim());if(match){chooser.value=match.dataset.customerId;chooser.dispatchEvent(new w.Event('change',{bubbles:true}));}});
+   const addCustomer=make('button','','+ عميل');addCustomer.type='button';addCustomer.id='ueNewCustomer';addCustomer.onclick=()=>Q('#hhParityTabs [data-hh-pane="customers"]').click();wrap.append(addCustomer);
+   move(E('hhSaveCurrentCustomer'),customerBody);
+   for(const [id,label] of [['fVat','الرقم الضريبي'],['fAddr','عنوان العميل']])move(field(id,label),customerBody);
    for(const [id,label] of [['fPay','طريقة الدفع'],['fStatement','البيان'],['fSales','المندوب']])move(field(id,label),moreBody);
    move(E('hhV260SavedBanner'),state);move(E('hhV260Check'),moreBody);
    const qs=E('hhV261OpenNum');move(qs,moreBody);
@@ -49,7 +55,7 @@ function install(frame){
    const summary=make('div','ue-summary'),discount=field('fDiscount','الخصم');summary.append(discount);
    for(const [id,title] of [['ueSubtotal','قبل الضريبة'],['ueVat','الضريبة'],['ueNet','الصافي']]){const box=make('div','ue-total');box.append(make('span','',title));const b=make('b','','0.00');b.id=id;box.append(b);summary.append(box);}items.append(summary);
    let scheduled=false;const sync=()=>{scheduled=false;const x=w.DAYWALKER_HAIL_INVOICE_API.collect();for(const [id,k] of [['ueSubtotal','subtotal'],['ueVat','vat'],['ueNet','total']]){const value=Number(x[k]||0).toFixed(2);if(E(id).textContent!==value)E(id).textContent=value;}};
-   w.DAYWALKER_UNIFIED_SUMMARY=()=>{if(!scheduled){scheduled=true;w.queueMicrotask(sync);}};sync();
+   w.DAYWALKER_UNIFIED_SUMMARY=()=>{if(!scheduled){scheduled=true;w.queueMicrotask(sync);}};w.queueMicrotask(sync);
    pane.addEventListener('input',w.DAYWALKER_UNIFIED_SUMMARY);pane.addEventListener('change',w.DAYWALKER_UNIFIED_SUMMARY);pane.addEventListener('click',w.DAYWALKER_UNIFIED_SUMMARY);
   }else{
    move(E('invoiceLineCount'),tools);move(Q('.items-actions-pro'),tools);move(Q('.items-grid-head'),items);move(E('invoiceItemsEditor'),items);
