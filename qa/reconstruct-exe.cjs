@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),crypto=require('node:crypto');
+const patch=require('./executable-reconstruction.json');
+const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
+const dist=path.resolve('node_modules/electron/dist');
+const original=fs.readFileSync(path.join(dist,'electron.exe'));
+if(hash(original)!==patch.sourceSha256)throw Error('Official Electron base does not match the verified reconstruction source');
+const result=Buffer.concat(patch.segments.map(s=>s.data?zlib.inflateSync(Buffer.from(s.data,'base64')):original.subarray(s.offset,s.offset+s.length)));
+if(result.length!==patch.targetSize||hash(result)!==patch.targetSha256)throw Error('Reconstruction is not byte-identical to original DAYWALKER.exe');
+fs.writeFileSync(path.join(dist,'DAYWALKER.exe'),result);
+console.log('Reconstructed original DAYWALKER.exe byte for byte: '+hash(result));

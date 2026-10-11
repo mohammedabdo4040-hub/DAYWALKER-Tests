@@ -14,7 +14,9 @@ try {
 $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($zipHash -ne $manifest.payloadSha256) { throw 'Application ZIP hash mismatch' }
 $dist = Join-Path $PWD 'node_modules/electron/dist'
-$electron = Join-Path $dist 'electron.exe'
+node qa/reconstruct-exe.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Exact executable reconstruction failed' }
+$electron = Join-Path $dist 'DAYWALKER.exe'
 $exeHash = (Get-FileHash $electron -Algorithm SHA256).Hash.ToLowerInvariant()
 $identity = @{ version=$manifest.version; expectedElectron=$manifest.electron; zipSha256=$zipHash; exeSha256=$exeHash; exactExecutableMatch=($exeHash -eq $manifest.exeSha256); windows=[System.Environment]::OSVersion.VersionString; utc=(Get-Date).ToUniversalTime().ToString('o') }
 $identity | ConvertTo-Json | Set-Content artifacts/identity.json -Encoding utf8
@@ -26,5 +28,4 @@ foreach ($entry in $manifest.files.PSObject.Properties) {
   $actual = (Get-FileHash (Join-Path $app $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant()
   if ($actual -ne $entry.Value) { throw ('Application file hash mismatch: ' + $entry.Name) }
 }
-Copy-Item $electron (Join-Path $dist 'DAYWALKER.exe')
 Write-Host ('Verified DAYWALKER ' + $manifest.version + ': original executable and all active application files match.')

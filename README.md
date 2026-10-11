@@ -4,6 +4,8 @@ This private test branch runs the unmodified DAYWALKER 5.21.5 application on a G
 
 Synthetic fixtures are inserted through the application's data APIs in a separate `DAYWALKER_TEST_DATA` directory. No customer data is included. Controls under test are operated through Playwright UI actions; API fixture setup and API-only assertions are identified in the report. The production generator is not replaced or mocked.
 
+The packaged executable has a different PE resource section from official Electron. All program code sections match. `qa/reconstruct-exe.cjs` applies the original header and resource bytes and copies the unchanged sections into their original positions. It checks the official base SHA-256 and requires the reconstructed output to match the supplied original DAYWALKER.exe SHA-256 exactly; the identity gate is retained.
+
 Each run uploads JSON results, screenshots, renderer errors, a Playwright trace, an inventory of controls and any generated PDFs. A failed preparation or startup is a failed run, not a pass. Run this branch from Actions or push a test revision. There is no manual button checklist for the user.
 
 ## Honest scope
