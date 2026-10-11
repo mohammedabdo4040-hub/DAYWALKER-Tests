@@ -1,0 +1,66 @@
+name: DAYWALKER 5.22.4 unified invoice editors
+on:
+  push:
+    branches: [daywalker/unified-editors]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  menu-layout:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - run: node node_modules/electron/install.js
+      - name: Restore verified application
+        shell: pwsh
+        run: ./qa/prepare.ps1
+      - name: Reproduce current release and capture generation baseline
+        run: |
+          node qa/focus-repair.cjs
+          node qa/release-5218.cjs
+          node qa/variety-check.cjs --baseline
+          node qa/release-5219.cjs
+          node qa/release-5220.cjs
+          node qa/release-5221.cjs
+      - name: Apply filename-only change and verify rules
+        run: |
+          node qa/release-5222.cjs
+          node qa/print-names-unit.cjs
+      - name: Integrate menu layout into current core
+        run: |
+          python qa/release-5223.py
+          python qa/release-5224.py
+      - name: Generate and save real groups for all companies
+        run: node qa/release-check.cjs
+      - name: Exercise Windows print dialog and PDF output
+        run: |
+          node qa/print-folders-ui.cjs
+          node qa/print-names-windows.cjs
+      - name: Exercise menus in both themes and desktop sizes
+        run: node qa/menu-layout-5224.cjs
+      - name: Test common invoice structure and original controls
+        run: node qa/unified-editor-windows.cjs
+      - name: Package exact tested clean application
+        run: python qa/package-5224.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DAYWALKER-5.22.4-Full
+          path: artifacts/DAYWALKER_5.22.4_Full.zip
+          compression-level: 0
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DAYWALKER-unified-editors-${{ github.run_number }}
+          path: |
+            artifacts/
+            !artifacts/DAYWALKER_5.22.4_Full.zip
+          retention-days: 14
