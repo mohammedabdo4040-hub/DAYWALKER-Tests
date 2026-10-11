@@ -122,6 +122,12 @@ async function run(){
       return {companies:cs,syntheticCustomers:2,syntheticProductsPerCompany:40};
     });
   },{fatal:true});
+  await test('06b-money-words-preserve-halalas','production formatters in all loaded template frames',async()=>{
+    const values=[0,1,100,3392.5,0.01,0.99,1.005,1.999,-12.5,'٣٬٣٩٢٫٥٠'];
+    const expected=['فقط صفر ريال سعودي لا غير','فقط واحد ريال سعودي لا غير','فقط مائة ريال سعودي لا غير','فقط ثلاثة آلاف وثلاثمائة واثنان وتسعون ريال سعودي وخمسون هللة لا غير','فقط صفر ريال سعودي وواحد هللة لا غير','فقط صفر ريال سعودي وتسعة وتسعون هللة لا غير','فقط واحد ريال سعودي وواحد هللة لا غير','فقط اثنان ريال سعودي لا غير','فقط سالب اثنا عشر ريال سعودي وخمسون هللة لا غير','فقط ثلاثة آلاف وثلاثمائة واثنان وتسعون ريال سعودي وخمسون هللة لا غير'];
+    const checked=[];for(const frame of page.frames()){const result=await frame.evaluate(values=>window.DAYWALKER_FORMAT?values.map(v=>DAYWALKER_FORMAT.words(v)):null,values);if(result){assert.deepEqual(result,expected,frame.name()||'main');checked.push(frame.name()||'main');}}
+    assert.ok(checked.length>=6);return {frames:checked,cases:values.length};
+  },{fatal:true});
   await test('07-open-generator-and-enter-count','UI',async()=>{
     await click('[data-sb="batch"]');await waitReady();
     if(await page.evaluate(()=>DAYWALKER_SMART_PROFILES.snapshot().company)!=='binkhamash'){await click('[data-dwp-company="binkhamash"]');await waitReady();}

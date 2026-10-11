@@ -48,10 +48,10 @@ module.exports=async function(ctx){
    assert.ok(backupPath&&original,'Verified backup is required');await route('backup');
    const beforeWrongPhrase=business(await backup());await click('#dwpClearAll');await fill('#dwInputValue','NOT DELETE');await click('#dwInputDialog button[value="ok"]');assert.deepEqual(business(await backup()),beforeWrongPhrase,'Wrong confirmation phrase does not clear data');
    await click('#dwpClearAll');await fill('#dwInputValue','DELETE');await click('#dwInputDialog button[value="ok"]');
-   await page.waitForFunction(async()=>{for(const c of ['binkhamash','dorar','hail'])if((await DAYWALKER.data.invoices(c).all()).length)return false;return true;},null,{timeout:30000});
+   await page.waitForFunction(async()=>{const b=await DAYWALKER_PRO.collectBackup();for(const c of ['binkhamash','dorar','hail'])if(b.companies[c].invoices.length||b.vouchers[c].length)return false;return true;},null,{timeout:30000});
    const cleared=await backup();for(const c of Object.keys(cleared.companies)){assert.equal(cleared.companies[c].invoices.length,0);assert.equal(cleared.vouchers[c].length,0);}
    await fileInput('#dwpRestoreBtn','#dwpRestoreFile',backupPath);
-   await page.waitForFunction(async counts=>{for(const c of Object.keys(counts))if((await DAYWALKER.data.invoices(c).all()).length!==counts[c])return false;return true;},Object.fromEntries(Object.entries(original.companies).map(([c,v])=>[c,v.invoices.length])),{timeout:45000});
+   await page.waitForFunction(async counts=>{const b=await DAYWALKER_PRO.collectBackup();for(const c of Object.keys(counts))if(b.companies[c].invoices.length!==counts[c].invoices||b.vouchers[c].length!==counts[c].vouchers)return false;return true;},Object.fromEntries(Object.entries(original.companies).map(([c,v])=>[c,{invoices:v.invoices.length,vouchers:original.vouchers[c].length}])),{timeout:45000});
    const restored=await backup();assert.deepEqual(business(restored),business(original));return {roundTripIdentical:true};
  },{fatal:true});
  for(const [button,schema]of [['#dwProductsExport','DAYWALKER-PRODUCTS'],['#dwCustomersExport','DAYWALKER-CUSTOMERS'],['#dwArchiveExport','DAYWALKER-INVOICE-ARCHIVE'],['#dwSmartExport2','DAYWALKER-SMART-SETTINGS']]){

@@ -96,4 +96,8 @@ module.exports=async function(ctx){
    const files=await app.evaluate(()=>globalThis.__qaPrints||[]);write('printed-documents.json',files);
    let i=0;for(const x of files){const prefix=String(++i).padStart(2,'0')+'-';fs.copyFileSync(x.path,path.join(out,prefix+path.basename(x.path)));fs.copyFileSync(x.htmlPath,path.join(out,prefix+path.basename(x.htmlPath)));}return {pdfCount:files.length};
  });
+ await test('32-voucher-words-match-saved-fractions','independent persisted voucher comparison',async()=>{
+   const result=await page.evaluate(async()=>{const b=await DAYWALKER_PRO.collectBackup(),rows=[];for(const c of ['binkhamash','dorar','hail'])for(const v of b.vouchers[c]){const amount=Number(v.amountNum),fraction=Math.round(amount*100)%100;rows.push({company:c,no:v.voucherNo,amount,fraction,words:v.amountWords});}return rows;});
+   const fractional=result.filter(x=>x.fraction);assert.ok(fractional.length>0,'Fractional vouchers in fixture');for(const row of fractional)assert.ok(row.words.includes('هللة'),JSON.stringify(row));write('voucher-words-evidence.json',result);return {vouchers:result.length,fractional:fractional.length};
+ });
 };
