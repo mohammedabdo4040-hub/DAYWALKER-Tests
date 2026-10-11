@@ -49,7 +49,7 @@ with zipfile.ZipFile(dest/'DAYWALKER_QA_Evidence.zip','w',zipfile.ZIP_DEFLATED,c
  z.write(dest/'DAYWALKER_Control_Coverage.csv','DAYWALKER_Control_Coverage.csv')
  z.write(dest/'DAYWALKER_Windows_QA_AR.html','DAYWALKER_Windows_QA_AR.html')
  z.write(dest/'DAYWALKER_Desktop_5.21.6.sha256','DAYWALKER_Desktop_5.21.6.sha256')
- for name in ['generator-preservation.json','runtime-component-equivalence.json','customer-import-before.json']:
+ for name in ['generator-preservation.json','runtime-component-equivalence.json','customer-import-before.json','hail-time-before.json','hail-time-before.pdf']:
   p=Path('recovered')/name
   if p.exists():z.write(p,'Verification/'+name)
 manifest={'run':run,'passed':r['passed'],'failed':r['failed'],'reportPages':len(doc),'printedPages':len(thumbs),'files':{}}
