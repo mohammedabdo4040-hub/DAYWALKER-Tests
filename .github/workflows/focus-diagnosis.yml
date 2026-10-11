@@ -1,4 +1,4 @@
-name: DAYWALKER 5.22.0 release verification
+name: DAYWALKER 5.22.1 release verification
 on:
   push:
     branches: [daywalker/focus-diagnosis]
@@ -38,6 +38,10 @@ jobs:
           node qa/quarter-ui.cjs --baseline
       - name: Apply capacity and interface fixes
         run: node qa/release-5220.cjs
+      - name: Apply customer and printing-day folders
+        run: node qa/release-5221.cjs
+      - name: Verify folder naming, midnight, collisions and rollback
+        run: node qa/print-folders-unit.cjs
       - name: Verify quarter protection and interface regression
         run: |
           node qa/quarter-unit.cjs
@@ -48,15 +52,17 @@ jobs:
         run: node qa/variety-check.cjs
       - name: Verify counts, archive, generation and cross-company results
         run: node qa/release-check.cjs
+      - name: Verify real PDF saving into customer folders
+        run: node qa/print-folders-ui.cjs
       - name: Diagnose using native Windows input without Playwright or DevTools
         run: python qa/native-focus.py
       - name: Package exact tested clean complete application
-        run: python qa/package-5220.py
+        run: python qa/package-5221.py
       - name: Upload full release
         uses: actions/upload-artifact@v4
         with:
-          name: DAYWALKER-5.22.0-Full
-          path: artifacts/DAYWALKER_5.22.0_Full.zip
+          name: DAYWALKER-5.22.1-Full
+          path: artifacts/DAYWALKER_5.22.1_Full.zip
           compression-level: 0
           retention-days: 30
       - name: Upload screenshots, screen recording and event evidence
@@ -66,6 +72,7 @@ jobs:
           name: DAYWALKER-native-focus-${{ github.run_number }}
           path: |
             artifacts/
-            !artifacts/DAYWALKER_5.22.0_Full.zip
+            !artifacts/DAYWALKER_5.22.1_Full.zip
           retention-days: 14
+
 
