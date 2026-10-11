@@ -28,10 +28,10 @@ jobs:
         run: node qa/focus-repair.cjs
       - name: Apply release changes with protected generator identities
         run: node qa/release-5218.cjs
-      - name: Diagnose using native Windows input without Playwright or DevTools
-        run: python qa/native-focus.py
       - name: Verify counts, archive, generation and cross-company results
         run: node qa/release-check.cjs
+      - name: Diagnose using native Windows input without Playwright or DevTools
+        run: python qa/native-focus.py
       - name: Package exact tested clean complete application
         run: python qa/package-5218.py
       - name: Upload full release
