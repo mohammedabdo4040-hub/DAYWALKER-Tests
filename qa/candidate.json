@@ -3,7 +3,7 @@
   "baseVersion": "5.21.5",
   "css": "\n/* 5.21.6: size totals against their column width, including 1100px windows. */\n.dw-smart-progress-totals{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important}\n.dw-smart-total{flex-wrap:wrap;gap:6px 12px;min-width:0}\n.dw-smart-total>div{flex:1 1 140px;min-width:0}\n.dw-smart-total span{font-size:11px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}\n.dw-smart-total small{font-size:9px;line-height:1.4}\n.dw-smart-total b{flex:0 0 auto;max-width:100%;font-size:13px;line-height:1.5;white-space:normal;overflow-wrap:anywhere;text-align:end}\n",
   "originalIndexSha256": "1e80afcf8d91932917274f81e731a174a7f3bbad9070160dc58070ff8cb36edd",
-  "candidateIndexSha256": "c2ea4cf33529d63cacf6e5910ff4cd5b0c34a192cc13b592d1f1b6bf7f408e73",
+  "candidateIndexSha256": "75f407455de445a78d858205c5eb4a15d0442d6360035fc36a8d8386a355abbd",
   "originalPackageSha256": "b17151dfaa2918b7987de27638d8a434e9d7ef9a268af982359c2e1166bde1d5",
   "candidatePackageSha256": "8f00455468f8e75b93493f58646822a53ec85105a656ae51112e6b8b1f91b054",
   "generatorScriptsUnchanged": {
