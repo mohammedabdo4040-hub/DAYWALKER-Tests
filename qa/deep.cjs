@@ -21,7 +21,7 @@ module.exports=async function(ctx){
  });
  await test('63-product-delete-keeps-invoice-history','UI and immutable issued invoices',async()=>{
   assert.ok(gid);const before=await page.evaluate(async()=>{const a={};for(const c of ['binkhamash','dorar','hail'])a[c]=await DAYWALKER.data.invoices(c).all();return a;});await fill('#dwpmSearch','QA COPPER');await click('#dwpmBody button[data-act="del"]');
-  await page.waitForFunction(gid=>!DAYWALKER_SHARED_PRODUCTS.all().some(x=>x.globalProductId===gid),gid);
+  await page.waitForFunction(async gid=>{if(DAYWALKER_SHARED_PRODUCTS.all().some(x=>x.globalProductId===gid))return false;for(const c of ['binkhamash','dorar','hail'])if((await DAYWALKER.data.products(c).all()).some(x=>x.globalProductId===gid))return false;return true;},gid);
   const after=await page.evaluate(async gid=>{const a={};for(const c of ['binkhamash','dorar','hail']){if((await DAYWALKER.data.products(c).all()).some(x=>x.globalProductId===gid))throw Error('Product remains in '+c);a[c]=await DAYWALKER.data.invoices(c).all();}return a;},gid);assert.deepEqual(after,before);
  });
  await test('64-generator-repeat-switch-15-cycles','UI stress and independent arithmetic',async()=>{

@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 module.exports=async function(ctx){
  const {page,test,click,write,report}=ctx;
- async function action(f,s){await f.locator(s).click();report.actions.push({type:'click',frame:f.name(),selector:s});}
+ async function action(f,s){const target=f.locator(s);if(!await target.isVisible()){const details=target.locator('xpath=ancestor::details[1]');if(await details.count()&&!await details.evaluate(e=>e.open)){await details.locator('summary').click();report.actions.push({type:'click',frame:f.name(),selector:'.ui161-tools-menu > summary'});}}await target.click();await f.waitForFunction(s=>{const d=document.querySelector(s)?.closest('details.ui161-tools-menu');return !d||!d.open;},s,{timeout:3000});report.actions.push({type:'click',frame:f.name(),selector:s});}
  async function input(f,s,v){await f.locator(s).fill(String(v));await f.locator(s).press('Tab');report.actions.push({type:'fill',frame:f.name(),selector:s,value:String(v)});}
  for(const [route,name]of [['kh','khFrame'],['du','duFrame'],['hail','inv']]){
   await test('80-'+route+'-preview-controls','UI zoom and fit assertions',async()=>{
