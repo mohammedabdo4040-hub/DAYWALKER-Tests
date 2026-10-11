@@ -64,7 +64,6 @@ new+='<fieldset class="arc-filter-section"><legend>ترتيب النتائج</le
 s=s[:a]+new+s[b:]
 rule('#dwpOverlay .dw-archive-modern .arc-filter-fields','display:flex;flex-direction:column;gap:14px;min-width:0')
 replace('#dwpOverlay .dw-archive-modern .arc-field:has(#dwpArcCustomer),#dwpOverlay .dw-archive-modern .arc-field:has(#dwpArcGroup),#dwpOverlay .dw-archive-modern .arc-date-filter{grid-column:1/-1}', '''#dwpOverlay .dw-archive-modern .arc-filter-section{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0;margin:0;padding:10px;border:1px solid var(--arc-border);border-radius:9px}
-#dwpOverlay .dw-archive-modern .arc-filter-section:nth-child(2){grid-template-columns:repeat(2,minmax(0,1fr))}
 #dwpOverlay .dw-archive-modern .arc-filter-section legend{padding:0 6px;font-size:12px;font-weight:600;color:inherit}
 #dwpOverlay .dw-archive-modern .arc-field-wide{grid-column:1/-1}
 #dwpOverlay .dw-archive-modern .arc-field :is(input,select){box-sizing:border-box;min-width:0;max-width:100%;height:40px;line-height:1.5}
