@@ -8,6 +8,7 @@ function once(a,b){if(html.split(a).length!==2)throw Error('5.22.0 anchor '+a.sl
 once('previewCapacity=0,editing=false','previewState=null,editing=false');
 once('Math.max(original?capacityOf(original):0,n*2,initialEnd?integer(initialEnd)-begin+1:0)','Math.max(n*2,initialEnd?integer(initialEnd)-begin+1:0)');
 once('previewCapacity=p&&!p.projected?capacityOf(p):0;','previewState=null;');
+once("if(force){editing=false;refreshPending=false}","if(force){editing=false;refreshPending=false;for(const id of ['dwQuarterStart','dwQuarterExpected'])$(id).removeAttribute('aria-invalid')}");
 once('renderAnnual(d,date,rows,manual);renderMetrics(p,existingQuarter.length,rows,manual);','previewState={p,invoices:existingQuarter.length,rows,manual};renderAnnual(d,date,rows,manual);renderMetrics(p,existingQuarter.length,rows,manual);');
 const a=html.indexOf('function previewRange(){'),b=html.indexOf('\nfunction moveQuarter(',a);
 if(a<0||b<a)throw Error('Preview boundaries');
@@ -17,7 +18,7 @@ html=html.slice(0,a)+`function previewRange(){
  $('dwQuarterEnd').value=valid?String(end):'';
  for(const [id,ok] of [['dwQuarterStart',Number.isSafeInteger(begin)&&begin>0],['dwQuarterExpected',Number.isSafeInteger(n)&&n>0&&n<=500000]])$(id).setAttribute('aria-invalid',String(!ok));
  $('dwRangeSave').disabled=!valid||DAYWALKER_USERS.active()?.role!=='owner';
- if(!valid){$('dwQuarterMetrics').dataset.preview='invalid';status('أدخل بداية موجبة وعددًا متوقعًا صحيحًا من 1 إلى 500000. لم تُحفظ أي تغييرات.',true);return;}
+ if(!valid){$('dwQuarterMetrics').dataset.preview='invalid';document.querySelectorAll('#dwQuarterMetrics .m0 strong,#dwQuarterMetrics .m2 strong').forEach(e=>e.textContent='—');status('أدخل بداية موجبة وعددًا متوقعًا صحيحًا من 1 إلى 500000. لم تُحفظ أي تغييرات.',true);return;}
  const state=previewState||{invoices:0,rows:[],manual:[]};
  const proposed={...(state.p||quarter(ANCHOR_DATE)),expected:n,ranges:[{start:begin,end}]};
  renderMetrics(proposed,state.invoices,state.rows,state.manual,true);
@@ -39,7 +40,7 @@ let palettes=0;
 html=html.replace(/const paletteCSS=("(?:[^"\\]|\\.)*")/,(_,literal)=>{
  let css=JSON.parse(literal);
  const anchor='@media screen {';
- css=css.replace(anchor,anchor+'\n  html[data-dw-theme] #controlPanel .dw-tab, html[data-dw-theme] .hh-parity-tabs button {font:600 14px/1.4 "Segoe UI",Tahoma,Arial!important;text-align:center!important;white-space:nowrap;overflow-wrap:normal;display:inline-flex;align-items:center;justify-content:center;min-width:0}\n');
+ css=css.replace(anchor,anchor+'\n  html[data-dw-theme] #controlPanel .dw-tab, html[data-dw-theme] #hhParityTabs > button {font:600 14px/1.4 "Segoe UI",Tahoma,Arial!important;text-align:center!important;white-space:nowrap;overflow-wrap:normal;display:inline-flex;align-items:center;justify-content:center;min-width:0}\n');
  css=css.replace("border-radius:6px!important;font:600 12px 'Segoe UI',Tahoma,Arial!important}","border-radius:6px!important}");
  palettes++;return 'const paletteCSS='+JSON.stringify(css);
 });
