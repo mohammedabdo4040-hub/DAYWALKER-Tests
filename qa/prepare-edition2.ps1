@@ -25,6 +25,8 @@ if ((Get-FileHash $revisionZip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $m
 Expand-Archive -LiteralPath $revisionZip -DestinationPath $app -Force
 node qa/finish-assets.cjs
 if ($LASTEXITCODE -ne 0) { throw 'Final stamp assets failed' }
+node qa/header-vector.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Original header typography failed' }
 foreach ($entry in $manifest.files.PSObject.Properties) { if ((Get-FileHash (Join-Path $app $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw ('File mismatch: '+$entry.Name) } }
 @{windows=[System.Environment]::OSVersion.VersionString;version=$manifest.version;payloadSha256=$manifest.payloadSha256;exeSha256=$manifest.exeSha256;verifiedFiles=$manifest.files.PSObject.Properties.Count} | ConvertTo-Json | Set-Content artifacts/identity.json -Encoding utf8
 
