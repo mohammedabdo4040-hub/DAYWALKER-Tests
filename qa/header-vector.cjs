@@ -11,4 +11,5 @@ const header=`function header(c,kind='invoice'){
 `;
 s=s.slice(0,start)+header+s.slice(end);
 s=s.replace(/\.sarh-letterhead\{[^}]*\}\.sarh-company\{[^}]*\}\.sarh-registration\{[^}]*\}\.sarh-address\{[^}]*\}/,'');
+s=s.replace('${box(175,365,140,82)}','${box(183,355,124,76)}');
 fs.writeFileSync(file,s);
