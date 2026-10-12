@@ -24,9 +24,9 @@ const slug = s=>s.replace(/[^a-z0-9_-]+/gi,'-').slice(0,90);
 const timeout = (p,ms,label) => {let t;return Promise.race([p,new Promise((_,rej)=>{t=setTimeout(()=>rej(Error(label+' timed out after '+ms+'ms')),ms)})]).finally(()=>clearTimeout(t));};
 function persist(){report.updated=new Date().toISOString();write('results.json',report);}
 async function shot(name){if(page&&!page.isClosed())await page.screenshot({path:path.join(out,slug(name)+'.png'),timeout:10000}).catch(()=>{});}
-async function test(name,scope,fn,{fatal=false}={}){
+async function test(name,scope,fn,{fatal=false,limit=120000}={}){
   const start=Date.now(), item={name,scope,actionStart:report.actions.length};report.tests.push(item);console.log('START '+name);
-  try{item.evidence=await timeout(Promise.resolve().then(fn),120000,name);item.status='passed';}
+  try{item.evidence=await timeout(Promise.resolve().then(fn),limit,name);item.status='passed';}
   catch(e){item.status='failed';item.error=e.stack||String(e);console.error('FAIL '+name+'\n'+item.error);}
   item.actionEnd=report.actions.length;item.durationMs=Date.now()-start;await shot(String(++number).padStart(2,'0')+'-'+name);persist();
   console.log(item.status.toUpperCase()+' '+name+' '+item.durationMs+'ms');
@@ -85,7 +85,7 @@ async function exportDocument(name,html){
  return app.evaluate(async({BrowserWindow},{html,name,out})=>{
   const fs=process.getBuiltinModule('node:fs'),path=process.getBuiltinModule('node:path');
   const win=new BrowserWindow({show:false,width:1200,height:1250,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
-  try{const file=path.join(out,name+'.html');fs.writeFileSync(file,html);await win.loadFile(file);await win.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...Array.from(document.images).map(i=>i.decode())])`);
+  try{const file=path.join(out,name+'.html');fs.writeFileSync(file,html);await win.loadFile(file);await win.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...Array.from(document.images).map(i=>i.decode())]).then(()=>true)`);
    const layout=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('.sheet,.receipt');return {width:r.offsetWidth,height:r.offsetHeight,images:[...document.images].map(i=>({ok:i.complete&&i.naturalWidth>0,width:i.naturalWidth})),fields:[...document.querySelectorAll('.template-value')].filter(e=>e.textContent.trim()).map(e=>({id:e.id,text:e.textContent,overflow:e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2}))}})()`);
    win.setContentSize(Math.ceil(layout.width),Math.ceil(layout.height));
    fs.writeFileSync(path.join(out,name+'.png'),(await win.webContents.capturePage()).toPNG());
@@ -106,12 +106,12 @@ async function templateEvidence(){
    return '<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>'+tpl.css+'html,body{margin:0;padding:0}@page{size:'+(kind==='invoice'?'A4':'490.08pt 490.08pt')+';margin:0}</style></head><body>'+root.body.innerHTML+'</body></html>';
   },{c,kind});
   const result=await exportDocument(c+'-'+kind,html);assert.ok(result.images.every(i=>i.ok));write(c+'-'+kind+'-layout.json',result);return result;
- });
+ },{limit:45000});
 }
 async function run(){
   assert.equal(process.platform,'win32','This suite requires real Windows');
   await test('01-real-desktop-startup','native launch',async()=>{
-    await launch();await app.context().tracing.start({screenshots:true,snapshots:true,sources:true});
+    await launch();
     const info=await app.evaluate(({app,BrowserWindow})=>({electron:process.versions.electron,node:process.versions.node,exe:app.getPath('exe'),appPath:app.getAppPath(),windows:BrowserWindow.getAllWindows().map(w=>({title:w.getTitle(),visible:w.isVisible(),webPreferences:w.webContents.getLastWebPreferences()}))}));
     assert.ok(info.windows.some(w=>w.visible&&w.webPreferences.sandbox&&w.webPreferences.contextIsolation&&!w.webPreferences.nodeIntegration));
     write('native-runtime.json',info);return info;
