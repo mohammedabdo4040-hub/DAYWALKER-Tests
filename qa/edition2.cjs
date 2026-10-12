@@ -188,7 +188,7 @@ async function run(){
     await fill('#dwpProdSearch','تيوب');await fill('#dwpProdSearch','');
     await click('.sv4-products-modal .sv4-close');assert.equal(await page.locator('.sv4-products-modal.open').count(),0);
   });
-  await test('09-generate-first-khammash-group','UI generation and independent arithmetic',async()=>{
+  await test('09-generate-first-sarh-group','UI generation and independent arithmetic',async()=>{
     const data=await generated();write('first-generation.json',data);return checkInvoices(data.result,3);
   },{fatal:true});
   await test('10-controls-unlocked-after-three-invoices','UI',async()=>{
