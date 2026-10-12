@@ -52,6 +52,8 @@ jobs:
         run: ./qa/prepare-edition2.ps1
       - name: Templates then real UI regressions
         run: node qa/edition2.cjs
+      - name: Original archive and diversity regressions on edition 2
+        run: node qa/edition2-release-check.cjs
       - name: Upload evidence even on failure
         if: always()
         uses: actions/upload-artifact@v4

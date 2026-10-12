@@ -94,7 +94,7 @@ async function exportDocument(name,html){
    return layout;
   }finally{win.destroy()}
  },{html,name,out});
- if(result.table){assert.ok(Math.abs(result.table.left-36.53*4/3)<1,'Rows aligned with template table left edge: '+JSON.stringify(result.table));assert.ok(Math.abs(result.table.width-522*4/3)<1,'Template table width');}
+ if(result.table){assert.ok(Math.abs(result.table.left-36.53*4/3)<1,'Rows aligned with template table left edge: '+JSON.stringify(result.table));assert.ok(Math.abs(result.table.width-522*4/3)<1,'Template table width: '+JSON.stringify(result.table));}
  return result;
 }
 async function templateEvidence(){
@@ -109,6 +109,9 @@ async function templateEvidence(){
    return '<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>'+tpl.css+'html,body{margin:0;padding:0}@page{size:'+(kind==='invoice'?'A4':'490.08pt 490.08pt')+';margin:0}</style></head><body>'+root.body.innerHTML+'</body></html>';
   },{c,kind});
   const result=await exportDocument(c+'-'+kind,html);assert.ok(result.images.every(i=>i.ok));write(c+'-'+kind+'-layout.json',result);return result;
+ },{limit:45000});
+ for(const c of ['sarh','anan'])await test('template-'+c+'-statement-multipage','production statement pagination for 25 invoices',async()=>{
+  const pack=await page.evaluate(c=>DAYWALKER_STATEMENTS.buildHTML({company:c,name:'عميل اختبار تعدد الصفحات',vat:'310000000000003',from:'2026-10-01',to:'2026-10-12',items:Array.from({length:25},(_,i)=>({no:24001+i,date:'2026-10-01',net:10000,vat:1500,total:11500})),totals:{net:250000,vat:37500,total:287500}},12),c);assert.equal(pack.pages,3);return exportDocument(c+'-statement-multipage',pack.html);
  },{limit:45000});
 }
 async function run(){
