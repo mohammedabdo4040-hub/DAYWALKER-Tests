@@ -17,10 +17,10 @@ module.exports=async({page,test,click,exportDocument})=>{
    const w=document.getElementById('voFrame').contentDocument.getElementById('helper-'+c).contentWindow;
    return ['نقدًا','شيك 12345','تحويل بنكي'].map(paymentInfo=>{
     const html=w.createReceiptHTML({voucherNo:'STAMP-CHANGE-QA',dateValue:'12/10/2026',amountNum:'115',receivedFrom:'عميل اختبار',paymentInfo,stampOffset:{x:6,y:2,r:1.2}}),d=new DOMParser().parseFromString(html,'text/html'),im=d.querySelector('.dynamic-stamp');
-    return {paymentInfo,correct:im.src===src,count:d.querySelectorAll('.dynamic-stamp').length,width:im.style.width,transform:im.style.transform};
+    const native=w.__dwDesignerBaseCreateReceiptHTML;const direct=native?new DOMParser().parseFromString(native.call(w,{voucherNo:'DIRECT-QA',paymentInfo,stampOffset:{x:6,y:2,r:1.2}}),'text/html').querySelector('.dynamic-stamp').src===src:true;return {paymentInfo,direct,correct:im.src===src,count:d.querySelectorAll('.dynamic-stamp').length,width:im.style.width,transform:im.style.transform};
    });
   },{c,src:expected});
-  for(const x of result){assert.equal(x.correct,true);assert.equal(x.count,1);assert.equal(x.width,'162px');assert.match(x.transform,/1\.2deg/)}
+  for(const x of result){assert.equal(x.correct,true);assert.equal(x.direct,true);assert.equal(x.count,1);assert.equal(x.width,'162px');assert.match(x.transform,/1\.2deg/)}
   if(c==='sarh')assert.equal(await page.evaluate(()=>!!DAYWALKER_INVOICE_DESIGNER.getDefault('vo_anan').stampImage),false,'Other company is unchanged');
   return result;
  });

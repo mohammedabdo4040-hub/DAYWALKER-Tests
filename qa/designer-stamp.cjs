@@ -4,6 +4,7 @@ const dir=process.argv[2]||path.resolve('node_modules/electron/dist/resources/ap
 const f=path.join(dir,'index.html');let s=fs.readFileSync(f,'utf8');
 function replace(a,b){if(!s.includes(a))throw Error('Designer anchor missing: '+a.slice(0,70));s=s.replace(a,b)}
 replace('x.company = c;\n      x.isDefault = true;', 'x.company = c;\n      if (isVoucher(c)) x.documentLayout = "receipt-approved-20260924";\n      x.isDefault = true;');
+replace('      var doc = win && win.document;\n      if (!doc) return html;\n      var wrap = doc.createElement("div");\n      wrap.innerHTML = String(html || "");', '      var doc = new DOMParser().parseFromString(String(html || ""), "text/html");\n      var wrap = doc;');
 replace('  function syncCustomOnSheet(doc, sh, design) {\n    var keep = {};',`  function syncCustomOnSheet(doc, sh, design) {
     if (isVoucher(design.company)) {
       const key=voucherKey(design.company),fallback=window.DAYWALKER_DOCUMENT_TEMPLATES.stampSource(key);
@@ -44,4 +45,13 @@ replace('    frame = $("dwDesignerFrame");',`    frame = $("dwDesignerFrame");
 fs.writeFileSync(f,s);
 const df=path.join(dir,'company-documents.js');let d=fs.readFileSync(df,'utf8');
 d=d.replace('={header,css,art,value,box,px,assets,esc,invoice,receipt,statementStamp}',"={header,css,art,value,box,px,assets,esc,invoice,receipt,statementStamp,stampSource:key=>stamps[key]}");
+const anchor=" for(const script of doc.scripts){\n script.textContent=script.textContent.replace('function updateVoucher() {'";
+if(!d.includes(anchor))throw Error('Voucher designer runtime anchor missing');
+d=d.replace(anchor,` for(const script of doc.scripts){
+ if(script.id==='daywalker-voucher-designer-runtime'){
+  script.textContent=script.textContent.replace('DAYWALKER_INVOICE_DESIGN_V1_VO_BINKHAMASH','DAYWALKER_INVOICE_DESIGN_V1_VO_'+id.toUpperCase());
+  script.textContent=script.textContent.replace('function readDesign(){try{var x=', 'function readDesign(){try{if(top.DAYWALKER_INVOICE_DESIGNER)return top.DAYWALKER_INVOICE_DESIGNER.getDefault("vo_'+id+'");var x=');
+  script.textContent=script.textContent.replace('if(!receipt||!d)return receipt;', 'if(!receipt||!d)return receipt;var stamp=d.stampImage&&d.stampImage.src;try{if(!stamp)stamp=top.DAYWALKER_DOCUMENT_TEMPLATES.stampSource("'+id+'")}catch(_){}if(stamp)receipt.querySelectorAll("img.dynamic-stamp,img[data-stamp]").forEach(function(im){im.src=stamp});');
+ }
+ script.textContent=script.textContent.replace('function updateVoucher() {'`);
 fs.writeFileSync(df,d);
