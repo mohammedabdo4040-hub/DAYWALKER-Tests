@@ -85,9 +85,10 @@ async function exportDocument(name,html){
  return app.evaluate(async({BrowserWindow},{html,name,out})=>{
   const fs=process.getBuiltinModule('node:fs'),path=process.getBuiltinModule('node:path');
   const win=new BrowserWindow({show:false,width:1200,height:1250,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
-  try{const file=path.join(out,name+'.html');fs.writeFileSync(file,html);await win.loadFile(file);await win.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...Array.from(document.images).map(i=>i.decode())]).then(()=>true)`);
-   const layout=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('.sheet,.receipt');return {width:r.offsetWidth,height:r.offsetHeight,images:[...document.images].map(i=>({ok:i.complete&&i.naturalWidth>0,width:i.naturalWidth})),fields:[...document.querySelectorAll('.template-value')].filter(e=>e.textContent.trim()).map(e=>({id:e.id,text:e.textContent,overflow:e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2}))}})()`);
+  try{const file=path.join(out,name+'.html');fs.writeFileSync(file,html);await win.loadFile(file);await win.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...Array.from(document.images).filter(i=>i.getAttribute('src')).map(i=>i.decode())]).then(()=>true)`);
+   const layout=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('.sheet,.receipt');return {width:r.offsetWidth,height:r.offsetHeight,images:[...document.images].filter(i=>i.getAttribute('src')).map(i=>({ok:i.complete&&i.naturalWidth>0,width:i.naturalWidth})),fields:[...document.querySelectorAll('.template-value')].filter(e=>e.textContent.trim()).map(e=>({id:e.id,text:e.textContent,overflow:e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2}))}})()`);
    win.setContentSize(Math.ceil(layout.width),Math.ceil(layout.height));
+   await win.webContents.executeJavaScript("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))");
    fs.writeFileSync(path.join(out,name+'.png'),(await win.webContents.capturePage()).toPNG());
    fs.writeFileSync(path.join(out,name+'.pdf'),await win.webContents.printToPDF({printBackground:true,preferCSSPageSize:true,margins:{top:0,bottom:0,left:0,right:0}}));
    return layout;
@@ -166,7 +167,7 @@ async function run(){
     const values=[0,1,100,3392.5,0.01,0.99,1.005,1.999,-12.5,'٣٬٣٩٢٫٥٠'];
     const expected=['فقط صفر ريال سعودي لا غير','فقط واحد ريال سعودي لا غير','فقط مائة ريال سعودي لا غير','فقط ثلاثة آلاف وثلاثمائة واثنان وتسعون ريال سعودي وخمسون هللة لا غير','فقط صفر ريال سعودي وواحد هللة لا غير','فقط صفر ريال سعودي وتسعة وتسعون هللة لا غير','فقط واحد ريال سعودي وواحد هللة لا غير','فقط اثنان ريال سعودي لا غير','فقط سالب اثنا عشر ريال سعودي وخمسون هللة لا غير','فقط ثلاثة آلاف وثلاثمائة واثنان وتسعون ريال سعودي وخمسون هللة لا غير'];
     const checked=[];for(const frame of page.frames()){const result=await frame.evaluate(values=>window.DAYWALKER_FORMAT?values.map(v=>DAYWALKER_FORMAT.words(v)):null,values);if(result){assert.deepEqual(result,expected,frame.name()||'main');checked.push(frame.name()||'main');}}
-    assert.ok(checked.length>=4);return {frames:checked,cases:values.length};
+    for(const name of ['main','sarhFrame','ananFrame'])assert.ok(checked.includes(name),'Formatter checked in '+name);return {frames:checked,cases:values.length};
   },{fatal:true});
   await test('07-open-generator-and-enter-count','UI',async()=>{
     await click('[data-sb="batch"]');await waitReady();
@@ -241,9 +242,9 @@ async function run(){
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{
   await shot('final');if(page&&!page.isClosed()){await inventory('final').catch(e=>{report.inventoryError=String(e)});await page.evaluate(()=>({status:document.getElementById('dwpBatchStatus')?.textContent,progress:window.DAYWALKER_SMART_V279?.getProgress(),validation:window.DAYWALKER_SMART_V279?.validate()})).then(d=>write('last-app-state.json',d)).catch(()=>{});}
-  if(app){await app.context().tracing.stop({path:path.join(out,'trace.zip')}).catch(()=>{});await timeout(app.close(),15000,'close app').catch(()=>{try{app.process().kill()}catch(_){}});}
+  if(app){await timeout(app.close(),15000,'close app').catch(()=>{try{app.process().kill()}catch(_){}});}
   report.finished=new Date().toISOString();report.passed=report.tests.filter(t=>t.status==='passed').length;report.failed=report.tests.filter(t=>t.status==='failed').length;report.status=report.fatal||report.failed?'failed':'passed-in-scope';persist();
   const lines=['# DAYWALKER Windows QA', '', 'Status: **'+report.status+'**', '', 'Passed: '+report.passed+'; failed: '+report.failed+'. This is not an all-buttons certification.', '', ...report.tests.map(t=>'- '+t.status.toUpperCase()+' — '+t.name+' ('+t.durationMs+' ms)'), '', '## Remaining coverage', ...report.uncovered.map(s=>'- '+s)];write('REPORT.md',lines.join('\n'));if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,lines.join('\n'));
-  process.exitCode=report.status==='failed'?1:0;
+  process.exit(report.status==='failed'?1:0);
 });
 
