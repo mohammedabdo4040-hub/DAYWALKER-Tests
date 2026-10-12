@@ -1,0 +1,17 @@
+$ErrorActionPreference = 'Stop'
+New-Item -ItemType Directory -Force artifacts | Out-Null
+$manifest = Get-Content qa/edition2-manifest.json -Raw | ConvertFrom-Json
+$zip = Join-Path $PWD 'edition2.zip'
+$output = [System.IO.File]::Create($zip)
+try { for ($i=0; $i -lt $manifest.parts; $i++) { $bytes=[System.IO.File]::ReadAllBytes((Join-Path $PWD ('edition2-payload/app.part{0:d2}' -f $i))); $output.Write($bytes,0,$bytes.Length) } } finally { $output.Dispose() }
+if ((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifest.payloadSha256) { throw 'Edition2 payload hash mismatch' }
+node qa/reconstruct-exe.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Executable reconstruction failed' }
+$dist = Join-Path $PWD 'node_modules/electron/dist'
+Move-Item (Join-Path $dist 'DAYWALKER.exe') (Join-Path $dist 'DAYWALKER2.exe') -Force
+if ((Get-FileHash (Join-Path $dist 'DAYWALKER2.exe') -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifest.exeSha256) { throw 'Executable mismatch' }
+$app=Join-Path $dist 'resources/app'
+if (Test-Path $app) { Remove-Item -LiteralPath $app -Recurse -Force }
+Expand-Archive -LiteralPath $zip -DestinationPath $app -Force
+foreach ($entry in $manifest.files.PSObject.Properties) { if ((Get-FileHash (Join-Path $app $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw ('File mismatch: '+$entry.Name) } }
+@{windows=[System.Environment]::OSVersion.VersionString;version=$manifest.version;payloadSha256=$manifest.payloadSha256;exeSha256=$manifest.exeSha256;verifiedFiles=$manifest.files.PSObject.Properties.Count} | ConvertTo-Json | Set-Content artifacts/identity.json -Encoding utf8

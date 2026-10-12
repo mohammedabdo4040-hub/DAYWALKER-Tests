@@ -1,0 +1,61 @@
+name: DAYWALKER 2 Windows templates and regression QA
+on:
+  push:
+    branches: [daywalker/edition2-templates]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: daywalker-edition2-qa
+  cancel-in-progress: true
+jobs:
+  desktop:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned dependencies from original test room
+        run: npm install --no-audit --no-fund
+      - name: Prepare pinned Electron
+        run: node node_modules/electron/install.js
+      - name: Restore and reproduce original 5.22.4 baseline
+        shell: pwsh
+        run: |
+          ./qa/prepare.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($script in @('focus-repair.cjs','release-5218.cjs','release-5219.cjs','release-5220.cjs','release-5221.cjs','release-5222.cjs')) {
+            node ("qa/" + $script)
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          python qa/release-5223.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/release-5224.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node qa/verify-baseline.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run original generation tests and capture reference controls
+        run: |
+          node qa/variety-check.cjs --baseline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node qa/release-check.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node qa/capture-baseline.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify exact second-edition executable and app files
+        shell: pwsh
+        run: ./qa/prepare-edition2.ps1
+      - name: Templates then real UI regressions
+        run: node qa/edition2.cjs
+      - name: Upload evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DAYWALKER2-Windows-QA-${{ github.run_number }}
+          path: artifacts/
+          retention-days: 14
