@@ -8,22 +8,26 @@
     "print-dialog-service.cjs": "29cbb5bf3db07a3423a46275d3c5d91cbc194a62d8bf328f86bf7df2cd0880d2",
     "print-service.cjs": "12466978d86a75d158515f34adc1ddb439b59ed398349068e31e643eab7e6918",
     "package.json": "61c55be134bd456ada65e1bf6509b9d81d48c5cdada21ed9da9fe8559202879a",
-    "daywalker.ico": "2c25947292008c1f55b92359da954567bbb7986d27d63ec983d08196a3463606",
+    "daywalker.ico": "fd63cc03ccfc348bd90dc0d96a52382eb0284849e1ae2ba995b8e40da19675ac",
     "preferences.cjs": "4dc97bd731e54d7f25244b2c2b86b85925def9e674be0854310cf006f6ea1be7",
     "unified-editor.js": "bd5729c8098bd8a3be7c4005138b932d4e0fd4ebda1466661bf74c7b7013a1b5",
     "main.cjs": "c82d5e18383f963427831a91c5311d2849ce867925b22b1e801bf1adb86395c9",
     "sqlite.cjs": "0ebcf24a0eaedb4b0d6fd537ee33b0dd81f233d31558e37a0099fa86c46e4cef",
     "company-document-assets.js": "1019e20c53393abfdf52bab8e0782629d2901180786d4f86918a2232de18b984",
-    "daywalker.png": "8cc1807627cbaadb32c1e36902a19da4e2f6952d1788854745a38dd71182f73d",
+    "daywalker.png": "9ba166549353c441e0d2838a507096c6fd39969a7819cf6419f7dcf349342e18",
     "print-dialog.js": "fa5b9219df1389a14ea34eab75f349a73a7b5bcd171661cf73e6a36df49f98d8",
     "index.html": "908f243ed651ea460e4ef4fbba5c2b76bc5f339bf7d28726449d5a4191d5acbb",
     "print-dialog-preload.cjs": "450e8018cfd11f20704652f2329978d1f3b21fd525185ea189959e8286c43f52",
     "preload.cjs": "79542c0f0da29f0f69f992ad790741bab727ce52d1feb937cc3f62b5bed808db",
-    "company-documents.js": "b2c59adf783571bbd06989da065aa4857feea7bf7f9d3101bc40a27bc604849a",
+    "company-documents.js": "d7afb9b6cbdc315e33b0d0ab43d2457d0a0510516e413e6ea79be8a751bf62ef",
     "portable-data.cjs": "cd0ebaf31b47eae92234a7ae3262242760c5b48f40d1b6497dc4e04df2fe787a",
     "file-paths.cjs": "d2ac7c4929bf54b5062fa8e712a38d43c3af750d4eab8713a03a2408cb5693ab",
     "print-archive.cjs": "460fe4d9917edd3bbedd942765bb88b727a2bc44832200554d42fbbdf68dc176",
     "print-options.cjs": "9259e2b41b774b605816402358fd1d5b3d043c5b01d99d4e57f4404b10116497",
     "docs/DAYWALKER_User_Guide_AR.html": "23ffad11eaaf7252d7f19a643afebd0a77c509a2c68731b0c370815bae3d34c9"
+  },
+  "designRevision": {
+    "parts": 19,
+    "sha256": "5d4d676d110feb01a542fb8f0e7a01271d7300aea0b2d04a0fc27c3ae09da5f2"
   }
 }

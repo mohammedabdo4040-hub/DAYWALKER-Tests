@@ -255,6 +255,7 @@ async function run(){
       assert.equal(await page.locator('[data-sb="kh"],[data-sb="du"],[data-sb="hail"],[data-dwp-company="binkhamash"],[data-dwp-company="dorar"],[data-dwp-company="hail"]').count(),0);inspected.push(route);
     }return {companies:['sarh','anan'],screens:inspected};
   });
+  await require('./stamp-checks.cjs')({page,test,click,exportDocument});
   await test('no-unhandled-renderer-errors','actual renderer errors',async()=>{assert.deepEqual(report.errors,[])});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{
@@ -264,4 +265,5 @@ run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).f
   const lines=['# DAYWALKER Windows QA', '', 'Status: **'+report.status+'**', '', 'Passed: '+report.passed+'; failed: '+report.failed+'. This is not an all-buttons certification.', '', ...report.tests.map(t=>'- '+t.status.toUpperCase()+' — '+t.name+' ('+t.durationMs+' ms)'), '', '## Remaining coverage', ...report.uncovered.map(s=>'- '+s)];write('REPORT.md',lines.join('\n'));if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,lines.join('\n'));
   process.exit(report.status==='failed'?1:0);
 });
+
 
