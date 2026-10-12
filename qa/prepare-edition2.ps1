@@ -13,5 +13,6 @@ if ((Get-FileHash (Join-Path $dist 'DAYWALKER2.exe') -Algorithm SHA256).Hash.ToL
 $app=Join-Path $dist 'resources/app'
 if (Test-Path $app) { Remove-Item -LiteralPath $app -Recurse -Force }
 Expand-Archive -LiteralPath $zip -DestinationPath $app -Force
+Copy-Item 'qa/edition2-files/company-documents.js' (Join-Path $app 'company-documents.js') -Force
 foreach ($entry in $manifest.files.PSObject.Properties) { if ((Get-FileHash (Join-Path $app $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw ('File mismatch: '+$entry.Name) } }
 @{windows=[System.Environment]::OSVersion.VersionString;version=$manifest.version;payloadSha256=$manifest.payloadSha256;exeSha256=$manifest.exeSha256;verifiedFiles=$manifest.files.PSObject.Properties.Count} | ConvertTo-Json | Set-Content artifacts/identity.json -Encoding utf8

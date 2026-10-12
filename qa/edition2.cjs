@@ -84,7 +84,7 @@ async function exportDocument(name,html){
  write(name+'.html',html);
  return app.evaluate(async({BrowserWindow},{html,name,out})=>{
   const fs=process.getBuiltinModule('node:fs'),path=process.getBuiltinModule('node:path');
-  const win=new BrowserWindow({show:false,width:1200,height:1250,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}});
+  const win=new BrowserWindow({show:false,width:1200,height:1250,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}});
   try{const file=path.join(out,name+'.html');fs.writeFileSync(file,html);await win.loadFile(file);await win.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...Array.from(document.images).filter(i=>i.getAttribute('src')).map(i=>i.decode())]).then(()=>true)`);
    const layout=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('.sheet,.receipt');return {width:r.offsetWidth,height:r.offsetHeight,images:[...document.images].filter(i=>i.getAttribute('src')).map(i=>({ok:i.complete&&i.naturalWidth>0,width:i.naturalWidth})),fields:[...document.querySelectorAll('.template-value')].filter(e=>e.textContent.trim()).map(e=>({id:e.id,text:e.textContent,overflow:e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2}))}})()`);
    win.setContentSize(Math.ceil(layout.width),Math.ceil(layout.height));
@@ -101,7 +101,7 @@ async function templateEvidence(){
    const tpl=DAYWALKER_DOCUMENT_TEMPLATES,co=DAYWALKER_COMPANIES[c];
    if(kind==='statement')return DAYWALKER_STATEMENTS.buildHTML({company:c,name:'عميل اختبار القالب',vat:'310000000000003',from:'2026-10-01',to:'2026-10-12',items:Array.from({length:12},(_,i)=>({no:24001+i,date:'2026-10-01',net:10000,vat:1500,total:11500})),totals:{net:120000,vat:18000,total:138000}},12).html;
    const root=new DOMParser().parseFromString(tpl[kind](co),'text/html');
-   const sample=kind==='invoice'?{fInvNo:'24001',fIssueDate:'12/10/2026',fSupplyDate:'12/10/2026',fPayValue:'نقدًا',fCustName:'عميل اختبار القالب',fCustVat:'310000000000003',fCustAdditionalId:'1010123456',fAddress:'الرياض - حي العليا',fSellerName:co.sellerName,fSellerVat:co.sellerVat,fSellerAddress:co.sellerAddress,tTotal:'100.00',tDisc:'0.00',tVat:'15.00',tNet:'115.00'}:{voucherNo:'24001',dateValue:'12/10/2026',amountNum:'115.00',receivedFrom:'عميل اختبار القالب',amountWords:'فقط مائة وخمسة عشر ريالًا سعوديًا لا غير',paymentInfo:'نقدًا',bankName:'',beingText:'سداد الفاتورة رقم 24001'};
+   const sample=kind==='invoice'?{fInvNo:'24001',fIssueDate:'12/10/2026',fSupplyDate:'12/10/2026',fPayValue:'نقدًا',fCustName:'عميل اختبار القالب',fCustVat:'310000000000003',fCustAdditionalId:'1010123456',fAddress:'الرياض - حي العليا',fSellerName:co.sellerName,fSellerVat:co.sellerVat,fSellerAddress:co.sellerAddress,tTotal:'300.00',tDisc:'0.00',tVat:'45.00',tNet:'345.00'}:{voucherNo:'24001',dateValue:'12/10/2026',amountNum:'115.00',receivedFrom:'عميل اختبار القالب',amountWords:'فقط مائة وخمسة عشر ريالًا سعوديًا لا غير',paymentInfo:'نقدًا',bankName:'',beingText:'سداد الفاتورة رقم 24001'};
    for(const[id,value]of Object.entries(sample)){const e=root.getElementById(id);if(e)e.textContent=value}
    if(kind==='invoice'){const vals=c==='sarh'?['115.00','15.00','100.00','50.00','2','صنف اختبار']:['115.00','15.00','15%','100.00','50.00','2','حبة','صنف اختبار'];root.getElementById('rows').innerHTML=Array.from({length:3},(_,i)=>'<tr class="body">'+[...vals,i+1].map(v=>'<td style="height:'+(c==='sarh'?34:27.333)+'px">'+v+'</td>').join('')+'</tr>').join('')}
    return '<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>'+tpl.css+'html,body{margin:0;padding:0}@page{size:'+(kind==='invoice'?'A4':'490.08pt 490.08pt')+';margin:0}</style></head><body>'+root.body.innerHTML+'</body></html>';
@@ -237,7 +237,7 @@ async function run(){
     const html=await f.evaluate(async()=>{await DAYWALKER_DB_READY;state.fields.custName='عميل مراجعة الطباعة';state.fields.custVat='310000000000003';state.fields.invNo='24001';state.fields.issueDate='2026-10-12';state.rows=[{d:'حديد تسليح',q:2,p:50,unit:'حبة'},{d:'صاج مجلفن',q:1,p:100,unit:'حبة'},{d:'مسامير تثبيت',q:3,p:10,unit:'علبة'}];renderInvoice();return '<!doctype html><html><head><meta charset="utf-8"><style>'+[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n')+'html,body{margin:0;padding:0;background:white}@page{size:A4;margin:0}</style></head><body>'+document.getElementById('sheet').outerHTML+'</body></html>'});
     return exportDocument(c+'-live-invoice',html);
   });
-  await require('./edition2-editors.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report});
+  await require('./edition2-editors.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report,exportDocument});
   await test('no-unhandled-renderer-errors','actual renderer errors',async()=>{assert.deepEqual(report.errors,[])});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{
