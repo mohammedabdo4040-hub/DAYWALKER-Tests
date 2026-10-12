@@ -27,6 +27,15 @@ node qa/finish-assets.cjs
 if ($LASTEXITCODE -ne 0) { throw 'Final stamp assets failed' }
 node qa/header-vector.cjs
 if ($LASTEXITCODE -ne 0) { throw 'Original header typography failed' }
+$stampZip=Join-Path $PWD 'stamp-assets.zip'
+$stampStream=[System.IO.File]::Create($stampZip)
+try { for ($i=0; $i -lt 13; $i++) { $b=[System.IO.File]::ReadAllBytes((Join-Path $PWD ('stamp-revision/part{0:d2}' -f $i))); $stampStream.Write($b,0,$b.Length) } } finally { $stampStream.Dispose() }
+if ((Get-FileHash $stampZip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '425052948d84e0c2dd72274ce3c1b0fa9f6e16d1ba24cf86f57ea9a2d03f5737') { throw 'Stamp assets hash mismatch' }
+Expand-Archive -LiteralPath $stampZip -DestinationPath qa/stamp-assets -Force
+node qa/refine-documents.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Document refinement failed' }
+node qa/designer-stamp.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Designer stamp integration failed' }
 foreach ($entry in $manifest.files.PSObject.Properties) { if ((Get-FileHash (Join-Path $app $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw ('File mismatch: '+$entry.Name) } }
 @{windows=[System.Environment]::OSVersion.VersionString;version=$manifest.version;payloadSha256=$manifest.payloadSha256;exeSha256=$manifest.exeSha256;verifiedFiles=$manifest.files.PSObject.Properties.Count} | ConvertTo-Json | Set-Content artifacts/identity.json -Encoding utf8
 

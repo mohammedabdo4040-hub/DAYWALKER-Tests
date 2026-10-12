@@ -54,7 +54,6 @@ jobs:
         shell: pwsh
         run: |
           ./qa/set-exe-icon.ps1
-          Compress-Archive -LiteralPath node_modules/electron/dist/DAYWALKER2.exe -DestinationPath artifacts/DAYWALKER2-icon-executable.zip -Force
       - name: Templates then real UI regressions
         run: node qa/edition2.cjs
       - name: Original archive and diversity regressions on edition 2
@@ -64,6 +63,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DAYWALKER2-Windows-QA-${{ github.run_number }}
-          path: artifacts/
+          path: |
+            artifacts/**/*.json
+            artifacts/**/*.pdf
+            artifacts/**/*.png
+            artifacts/**/*.log
           retention-days: 14
 

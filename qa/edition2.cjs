@@ -256,6 +256,7 @@ async function run(){
     }return {companies:['sarh','anan'],screens:inspected};
   });
   await require('./stamp-checks.cjs')({page,test,click,exportDocument});
+  await require('./designer-stamp-checks.cjs')({page,test,click,exportDocument});
   await test('no-unhandled-renderer-errors','actual renderer errors',async()=>{assert.deepEqual(report.errors,[])});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{
