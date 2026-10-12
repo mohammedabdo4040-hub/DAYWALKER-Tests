@@ -23,6 +23,8 @@ $revisionStream=[System.IO.File]::Create($revisionZip)
 try { for ($i=0; $i -lt $manifest.designRevision.parts; $i++) { $b=[System.IO.File]::ReadAllBytes((Join-Path $PWD ('design-revision/part{0:d2}' -f $i))); $revisionStream.Write($b,0,$b.Length) } } finally { $revisionStream.Dispose() }
 if ((Get-FileHash $revisionZip -Algorithm SHA256).Hash.ToLowerInvariant() -ne $manifest.designRevision.sha256) { throw 'Design revision mismatch' }
 Expand-Archive -LiteralPath $revisionZip -DestinationPath $app -Force
+node qa/finish-assets.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Final stamp assets failed' }
 foreach ($entry in $manifest.files.PSObject.Properties) { if ((Get-FileHash (Join-Path $app $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw ('File mismatch: '+$entry.Name) } }
 @{windows=[System.Environment]::OSVersion.VersionString;version=$manifest.version;payloadSha256=$manifest.payloadSha256;exeSha256=$manifest.exeSha256;verifiedFiles=$manifest.files.PSObject.Properties.Count} | ConvertTo-Json | Set-Content artifacts/identity.json -Encoding utf8
 

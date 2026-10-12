@@ -86,7 +86,7 @@ async function exportDocument(name,html){
   const fs=process.getBuiltinModule('node:fs'),path=process.getBuiltinModule('node:path');
   const win=new BrowserWindow({show:false,width:1200,height:1250,webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}});
   try{const file=path.join(out,name+'.html');fs.writeFileSync(file,html);await win.loadFile(file);await win.webContents.executeJavaScript(`Promise.all([document.fonts.ready,...Array.from(document.images).filter(i=>i.getAttribute('src')).map(i=>i.decode())]).then(()=>true)`);
-   const layout=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('.sheet,.receipt');return {width:r.offsetWidth,height:r.offsetHeight,table:(()=>{const t=r.querySelector('table.items');if(!t)return null;const b=t.getBoundingClientRect(),a=r.getBoundingClientRect();return {left:b.left-a.left,right:b.right-a.left,width:b.width}})(),images:[...document.images].filter(i=>i.getAttribute('src')).map(i=>({ok:i.complete&&i.naturalWidth>0,width:i.naturalWidth})),fields:[...document.querySelectorAll('.template-value')].filter(e=>e.textContent.trim()).map(e=>({id:e.id,text:e.textContent,overflow:e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2}))}})()`);
+   const layout=await win.webContents.executeJavaScript(`(()=>{const r=document.querySelector('.sheet,.receipt');return {width:r.offsetWidth,height:r.offsetHeight,table:(()=>{const t=r.querySelector('table.items');if(!t)return null;const b=t.getBoundingClientRect(),a=r.getBoundingClientRect();return {left:b.left-a.left,right:b.right-a.left,width:b.width,headerTop:r.querySelector('#itemsHeader')?.getBoundingClientRect().top-a.top,top:b.top-a.top}})(),images:[...document.images].filter(i=>i.getAttribute('src')).map(i=>({ok:i.complete&&i.naturalWidth>0,width:i.naturalWidth})),fields:[...document.querySelectorAll('.template-value')].filter(e=>e.textContent.trim()).map(e=>({id:e.id,text:e.textContent,overflow:e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2}))}})()`);
    win.setContentSize(Math.ceil(layout.width),Math.ceil(layout.height));
    await win.webContents.executeJavaScript("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))");
    fs.writeFileSync(path.join(out,name+'.png'),(await win.webContents.capturePage()).toPNG());
@@ -94,7 +94,7 @@ async function exportDocument(name,html){
    return layout;
   }finally{win.destroy()}
  },{html,name,out});
- if(result.table){assert.ok(Math.abs(result.table.left-36.53*4/3)<1,'Rows aligned with template table left edge: '+JSON.stringify(result.table));assert.ok(Math.abs(result.table.width-522*4/3)<1,'Template table width: '+JSON.stringify(result.table));}
+ if(result.table){assert.ok(Math.abs(result.table.headerTop-result.table.top)<1,'Table heading aligns with row grid');assert.ok(Math.abs(result.table.left-36.53*4/3)<1,'Rows aligned with template table left edge: '+JSON.stringify(result.table));assert.ok(Math.abs(result.table.width-522*4/3)<1,'Template table width: '+JSON.stringify(result.table));}
  return result;
 }
 async function templateEvidence(){
