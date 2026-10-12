@@ -243,6 +243,18 @@ async function run(){
     return exportDocument(c+'-live-invoice',html);
   });
   await require('./edition2-editors.cjs')({page,app,test,click,fill,select,fields,waitReady,generated,snapshot,retained,checkInvoices,inventory,shot,write,out,report,exportDocument});
+  await test('edition2-company-isolation','actual menus, controls and template frames contain only the new companies',async()=>{
+    assert.deepEqual(await page.evaluate(()=>Object.keys(DAYWALKER_COMPANIES).sort()),['anan','sarh']);
+    const inspected=[];
+    for(const route of ['products','customers','quarters','archive','statements','backup','sarh','anan','vo','batch']){
+      await click('[data-sb="'+route+'"]');await page.waitForTimeout(200);
+      for(const frame of page.frames()){
+        const bad=await frame.evaluate(()=>{const re=/خماش|درر|هايل|هائل|الشركات (?:الأساسية )?الثلاث|الفواتير الثلاث|\b(?:khammash|binkhamash|dorar|durar|hail)\b/i;return [...document.querySelectorAll('button,a,option,label,span,p,small,h1,h2,h3,h4,summary,legend,img,[title],[aria-label]')].filter(e=>e.getClientRects().length||e.tagName==='OPTION').map(e=>({tag:e.tagName,id:e.id,text:[e.textContent,e.getAttribute('title'),e.getAttribute('aria-label'),e.getAttribute('alt')].filter(Boolean).join(' ')})).filter(x=>re.test(x.text)).map(x=>({...x,text:x.text.slice(0,300)}));});
+        assert.deepEqual(bad,[],route+' / '+frame.name());
+      }
+      assert.equal(await page.locator('[data-sb="kh"],[data-sb="du"],[data-sb="hail"],[data-dwp-company="binkhamash"],[data-dwp-company="dorar"],[data-dwp-company="hail"]').count(),0);inspected.push(route);
+    }return {companies:['sarh','anan'],screens:inspected};
+  });
   await test('no-unhandled-renderer-errors','actual renderer errors',async()=>{assert.deepEqual(report.errors,[])});
 }
 run().catch(e=>{report.fatal=e.stack||String(e);console.error(report.fatal);}).finally(async()=>{

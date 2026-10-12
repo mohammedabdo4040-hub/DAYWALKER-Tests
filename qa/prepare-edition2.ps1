@@ -16,5 +16,7 @@ Expand-Archive -LiteralPath $zip -DestinationPath $app -Force
 Copy-Item 'qa/edition2-files/company-documents.js' (Join-Path $app 'company-documents.js') -Force
 node qa/release-rc4.cjs
 if ($LASTEXITCODE -ne 0) { throw 'Release metadata preparation failed' }
+node qa/edition2-isolation.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Edition isolation preparation failed' }
 foreach ($entry in $manifest.files.PSObject.Properties) { if ((Get-FileHash (Join-Path $app $entry.Name) -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry.Value) { throw ('File mismatch: '+$entry.Name) } }
 @{windows=[System.Environment]::OSVersion.VersionString;version=$manifest.version;payloadSha256=$manifest.payloadSha256;exeSha256=$manifest.exeSha256;verifiedFiles=$manifest.files.PSObject.Properties.Count} | ConvertTo-Json | Set-Content artifacts/identity.json -Encoding utf8
