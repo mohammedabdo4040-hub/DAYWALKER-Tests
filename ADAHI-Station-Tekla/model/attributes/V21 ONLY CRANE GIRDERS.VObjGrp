@@ -1,0 +1,57 @@
+TITLE_OBJECT_GROUP 
+{
+    Version= 1.05 
+    Count= 4 
+    SECTION_OBJECT_GROUP 
+    {
+        0 
+        1 
+        co_part 
+        proCLASS 
+        albl_Class 
+        == 
+        albl_Equals 
+        51 
+        0 
+        || 
+        }
+    SECTION_OBJECT_GROUP 
+    {
+        0 
+        1 
+        co_part 
+        proCLASS 
+        albl_Class 
+        == 
+        albl_Equals 
+        52 
+        0 
+        || 
+        }
+    SECTION_OBJECT_GROUP 
+    {
+        0 
+        1 
+        co_part 
+        proCLASS 
+        albl_Class 
+        == 
+        albl_Equals 
+        53 
+        0 
+        || 
+        }
+    SECTION_OBJECT_GROUP 
+    {
+        0 
+        1 
+        co_object 
+        proOBJECT_TYPE 
+        albl_ObjectType 
+        == 
+        albl_Equals 
+        albl_BoltGroup 
+        0 
+        Empty 
+        }
+    }

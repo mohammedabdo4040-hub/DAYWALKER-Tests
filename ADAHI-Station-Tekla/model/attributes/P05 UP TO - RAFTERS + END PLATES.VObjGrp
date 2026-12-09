@@ -1,0 +1,18 @@
+TITLE_OBJECT_GROUP 
+{
+    Version= 1.05 
+    Count= 1 
+    SECTION_OBJECT_GROUP 
+    {
+        0 
+        0 
+        co_object 
+        proPHASE 
+        albl_Phase 
+        <= 
+        albl_LessOrEqual 
+        5 
+        0 
+        Empty 
+        }
+    }

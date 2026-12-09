@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<TeklaStructuresModels>
+    <Model>
+        <Name>New model 4</Name>
+        <Designer>Structural Engineer</Designer>
+        <Description></Description>
+        <Version>2026.0</Version>
+        <VersionLabel>2026</VersionLabel>
+        <ProductVersion>2026.0.57099.0</ProductVersion>
+        <Language></Language>
+        <Guid>6eb78e88-0532-4eb1-8101-5987ba38db87</Guid>
+        <TeklaStructuresDatabaseVersion>966</TeklaStructuresDatabaseVersion>
+        <IsTemplate></IsTemplate>
+        <Template></Template>
+        <Environment>Middle_east</Environment>
+        <EnvironmentVersion></EnvironmentVersion>
+        <EnvironmentId></EnvironmentId>
+        <EnvironmentUpgradeBehaviour></EnvironmentUpgradeBehaviour>
+        <ConnectedId></ConnectedId>
+        <Tags></Tags>
+        <LastOpened></LastOpened>
+        <LastModified>2026-12-09 08:29</LastModified>
+        <SystemLocale>ar-SA</SystemLocale>
+        <RegionalSettings>en-US</RegionalSettings>
+        <Utf8BetaEnabled>false</Utf8BetaEnabled>
+        <TimeFormatLong>h:mm:ss tt</TimeFormatLong>
+        <TimeFormatShort>h:mm:ss tt</TimeFormatShort>
+        <DateFormatLong>M/d/yyyy</DateFormatLong>
+        <DateFormatShort>M/d/yyyy</DateFormatShort>
+        <FirstDayOfWeek>6</FirstDayOfWeek>
+        <ProjectNumber>500-103</ProjectNumber>
+        <ProjectName>Tekla Model</ProjectName>
+        <ProjectBuilder>Trimble Solutions Middle East - BO Trimble Solutions Corp.</ProjectBuilder>
+        <ProjectObject>Unit 305</ProjectObject>
+        <ProjectLocation></ProjectLocation>
+        <ProjectAddress>Dubai Internet City</ProjectAddress>
+        <ProjectPostalBox></ProjectPostalBox>
+        <ProjectTown></ProjectTown>
+        <ProjectRegion></ProjectRegion>
+        <ProjectPostalCode></ProjectPostalCode>
+        <ProjectCountry></ProjectCountry>
+        <ProjectStartDate></ProjectStartDate>
+        <ProjectEndDate></ProjectEndDate>
+        <ProjectInfo1></ProjectInfo1>
+        <ProjectInfo2></ProjectInfo2>
+        <ProjectGuid></ProjectGuid>
+        <CloudOrgFolderId></CloudOrgFolderId>
+        <CloudOrgFolderVersion></CloudOrgFolderVersion>
+        <CloudOrgFolderUpgradeBehaviour></CloudOrgFolderUpgradeBehaviour>
+        <TPackPackages/>
+        <SharingInfo/>
+    </Model>
+</TeklaStructuresModels>

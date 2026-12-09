@@ -1,0 +1,11 @@
+EB_LH10_BL30o_attributes.saveas_file "200"
+EB_LH10_BL30o_attributes.get_menu "200"
+EB_LH10_BL30o_attributes.name_enable 1
+EB_LH10_BL30o_attributes.ThirdHandle 0
+EB_LH10_BL30o_attributes.AtDepthValue 0.000000
+EB_LH10_BL30o_attributes.AtDepth 0
+EB_LH10_BL30o_attributes.RotationValue -0.000000
+EB_LH10_BL30o_attributes.Rotation 1
+EB_LH10_BL30o_attributes.OnPlaneValue 0.000000
+EB_LH10_BL30o_attributes.OnPlane 0
+EB_LH10_BL30o_attributes.D1a 200.000000

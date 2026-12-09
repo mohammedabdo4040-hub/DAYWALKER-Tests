@@ -1,0 +1,11 @@
+EB_LH12_BRo_attributes.saveas_file "600"
+EB_LH12_BRo_attributes.get_menu "500"
+EB_LH12_BRo_attributes.name_enable 1
+EB_LH12_BRo_attributes.ThirdHandle 0
+EB_LH12_BRo_attributes.AtDepthValue 0.000000
+EB_LH12_BRo_attributes.AtDepth 0
+EB_LH12_BRo_attributes.RotationValue -0.000000
+EB_LH12_BRo_attributes.Rotation 1
+EB_LH12_BRo_attributes.OnPlaneValue 0.000000
+EB_LH12_BRo_attributes.OnPlane 0
+EB_LH12_BRo_attributes.D1a 600.000000

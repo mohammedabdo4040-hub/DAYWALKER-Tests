@@ -1,0 +1,11 @@
+EB_LH20_BR45o_attributes.saveas_file "900"
+EB_LH20_BR45o_attributes.get_menu "800"
+EB_LH20_BR45o_attributes.name_enable 1
+EB_LH20_BR45o_attributes.ThirdHandle 0
+EB_LH20_BR45o_attributes.AtDepthValue 0.000000
+EB_LH20_BR45o_attributes.AtDepth 0
+EB_LH20_BR45o_attributes.RotationValue -0.000000
+EB_LH20_BR45o_attributes.Rotation 1
+EB_LH20_BR45o_attributes.OnPlaneValue 0.000000
+EB_LH20_BR45o_attributes.OnPlane 0
+EB_LH20_BR45o_attributes.D1a 900.000000
